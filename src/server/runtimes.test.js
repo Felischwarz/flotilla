@@ -4,8 +4,8 @@
 
    Run: npm test */
 import assert from 'node:assert/strict';
-import { RUNTIMES, DEFAULT_RUNTIME, DEFAULT_EFFORT, runtimeCatalogue, settingsFor, agentIdFromDispatch, bedrockPrefixFor } from './runtimes.mjs';
-import { costOf, priceOf, scanCost, stepsCrossed } from './budget.mjs';
+import { RUNTIMES, DEFAULT_RUNTIME, DEFAULT_EFFORT, runtimeCatalogue, settingsFor, agentIdFromDispatch, bedrockPrefixFor } from './runtimes.js';
+import { costOf, priceOf, scanCost, stepsCrossed } from './budget.js';
 
 let ran = 0;
 const test = (name, fn) => { fn(); ran++; console.log('  ok  ' + name); };
