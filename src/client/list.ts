@@ -36,7 +36,7 @@ const SORTS: Record<string, (a: Agent, b: Agent) => number> = {
   oldest:  (a, b) => ts(a) - ts(b),
   unread:  (a, b) => (b.unread ? 1 : 0) - (a.unread ? 1 : 0) || ts(b) - ts(a),
   name:    (a, b) => String(a.name || a.id || '').localeCompare(String(b.name || b.id || '')),
-  created: (a, b) => (Date.parse(String(b.createdAt || 0)) || b.startedAt || 0) - (Date.parse(String(a.createdAt || 0)) || a.startedAt || 0),
+  created: (a, b) => (Date.parse(b.createdAt || '') || b.startedAt || 0) - (Date.parse(a.createdAt || '') || a.startedAt || 0),
   folder:  (a, b) => String(a.cwd || '').localeCompare(String(b.cwd || '')) || ts(b) - ts(a),
 };
 

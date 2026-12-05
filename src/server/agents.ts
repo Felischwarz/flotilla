@@ -230,8 +230,8 @@ function mergeAgents(jobs: JobRec[], live: LiveAgent[]): Agent[] {
   list.sort((a, b) => {
     const d = rank(a) - rank(b);
     if (d) return d;
-    const ta = Date.parse(String(a.updatedAt || a.createdAt || 0)) || a.startedAt || 0;
-    const tb = Date.parse(String(b.updatedAt || b.createdAt || 0)) || b.startedAt || 0;
+    const ta = Date.parse(a.updatedAt || a.createdAt || '') || a.startedAt || 0;
+    const tb = Date.parse(b.updatedAt || b.createdAt || '') || b.startedAt || 0;
     return tb - ta;
   });
   return list;

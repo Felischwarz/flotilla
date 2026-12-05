@@ -22,7 +22,7 @@ import type { Agent } from './types.ts';
 const PTS = new WeakMap<Agent, number>();
 export const promptStart = (a: Agent) => {
   let v = PTS.get(a);
-  if (v === undefined) PTS.set(a, v = (a.lastPromptAt || Date.parse(String(a.updatedAt || a.createdAt || 0)) || a.startedAt || 0));
+  if (v === undefined) PTS.set(a, v = (a.lastPromptAt || Date.parse(a.updatedAt || a.createdAt || '') || a.startedAt || 0));
   return v;
 };
 
