@@ -1,7 +1,6 @@
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { findAgent } from './format.ts';
-import { colorOf } from './identity.ts';
 import { patchRow } from './list.ts';
 import { termHostOf, mountTerm, termKey } from './term-pane.ts';
 import { pushHistory, setDraft, autoGrow } from './drafts.ts';
@@ -27,7 +26,7 @@ export function openTerm(key: string, { focus = true }: { focus?: boolean } = {}
   st.term = new Terminal({
     fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
     fontSize: 12, lineHeight: 1.15, cursorBlink: true, scrollback: 4000,
-    theme: { background: '#050505', foreground: '#dcdcdc', cursor: colorOf(a), selectionBackground: '#333' },
+    theme: { background: '#000000', foreground: '#ededed', cursor: '#ededed', selectionBackground: '#333333' },
   });
   st.fit = new FitAddon();
   st.term.loadAddon(st.fit); st.term.open(host);

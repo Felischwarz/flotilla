@@ -53,7 +53,7 @@ export async function loadContext() {
   if (location.hash === '#context' && !$('#ctxpanel')) toggleCtxPanel();
 }
 
-function lamp(cls?: Light) { const n = el('span', 'lamp'); n.style.background = `var(--${cls === 'red' ? 'stop' : cls === 'amber' ? 'wait' : 'go'})`; return n; }
+function lamp(cls?: Light) { return el('span', 'lamp ' + (cls === 'red' || cls === 'amber' ? cls : 'green')); }
 
 function toggleCtxPanel() {
   const old = $('#ctxpanel');

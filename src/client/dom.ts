@@ -58,3 +58,17 @@ export const locateIcon = () => svgIcon('ico-locate', [
   svgEl('path', { d: 'M10 2.2 V4.6 M10 15.4 V17.8 M2.2 10 H4.6 M15.4 10 H17.8',
     stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-linecap': 'round' }),
 ]);
+/* Drawn for the same reason as the envelope: the bell, the phone and the
+   paperclip are colour emoji on macOS, and this page has no colour. */
+const line = (d: string) => svgEl('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+export const bellIcon = (on?: boolean) => svgIcon('ico-bell', [
+  line('M5.2 14 V9.2 a4.8 4.8 0 0 1 9.6 0 V14 M3.4 14 H16.6 M8.6 16.6 a1.5 1.5 0 0 0 2.8 0'),
+  ...(on ? [] : [line('M3.2 3.2 L16.8 16.8')]),
+]);
+export const phoneIcon = () => svgIcon('ico-phone', [
+  svgEl('rect', { x: 5.8, y: 2.2, width: 8.4, height: 15.6, rx: 1.8, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5 }),
+  line('M9 15 H11'),
+]);
+export const clipIcon = () => svgIcon('ico-clip', [
+  line('M14.6 9.4 L9.3 14.7 a2.6 2.6 0 0 1 -3.7 -3.7 L11.6 5 a1.7 1.7 0 0 1 2.4 2.4 L8.2 13.2'),
+]);

@@ -1,6 +1,5 @@
 import { el } from './dom.ts';
 import { findAgent } from './format.ts';
-import { colorOf, patClass } from './identity.ts';
 import { locate, showPane, LAYOUT, saveLayout, revealPane, pruneCols, closePane } from './layout.ts';
 import { renderPanes } from './panes.ts';
 import { autoGrow } from './drafts.ts';
@@ -109,8 +108,6 @@ export function buildTermPane(key: string) {
     const a = findAgent(agentKey);
     title.textContent = a?.name || a?.id || agentKey;
     sub.textContent = a?.id ? `claude attach ${a.id}` : 'session gone';
-    root.style.setProperty('--c', a ? colorOf(a) : '#7a8494');
-    if (a) root.classList.add(patClass(a));
   };
   paint();
   PD.set(key, { root, host, empty, paint });

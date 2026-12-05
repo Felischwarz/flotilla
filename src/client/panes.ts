@@ -1,11 +1,10 @@
-import { el, $, pinIcon, mailIcon } from './dom.ts';
+import { el, $, pinIcon, mailIcon, clipIcon } from './dom.ts';
 import { runtimeById } from './runtimes.ts';
 import { setFocus } from './schedule.ts';
 import { savePrefs } from './prefs.ts';
 import { markRead, setPinned, markUnread, TERMINAL, setArchived } from './marks.ts';
 import { findAgent, dotsEl, short } from './format.ts';
 import { lane, LANES, LANE_LABEL, shellNote } from './lanes.ts';
-import { colorOf, patClass } from './identity.ts';
 import { activityText, TIMER_TITLE } from './activity.ts';
 import { patchRow } from './list.ts';
 import { paneKeys, LAYOUT, saveLayout, locate, movePane, closePane } from './layout.ts';
@@ -286,7 +285,7 @@ function buildPane(key: string) {
   cfgRow.append(rtBadge, el('span', 'cfglabel', 'model'), selModel, el('span', 'cfglabel', 'effort'), selEffort);
 
   const bar = el('div', 'draftbar');
-  const clip = el('button', 'btn ghost small', '📎');
+  const clip = el('button', 'btn ghost small'); clip.appendChild(clipIcon());
   clip.title = 'Attach a file — it is saved locally and referenced in the prompt';
   const picker = el('input'); picker.type = 'file'; picker.multiple = true; picker.hidden = true;
   const hint = el('span', 'hint');
@@ -493,8 +492,6 @@ export function updatePane(key: string) {
   // still reads "Session gone".
   if (!a) { st.headSig = null; if (!st.head) return; st.head.textContent = ''; st.head.appendChild(el('div', 'ph-title', 'Session gone')); return; }
   const l = lane(a);
-  st.root.style.setProperty('--c', colorOf(a));
-  st.root.classList.add(patClass(a));
   /* The pinned pane is LIGHTER, not black — from two metres that is "this is
      the one I am keeping", and it is a different channel from the lane, which
      still owns the colour and the wave. */

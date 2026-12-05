@@ -94,7 +94,7 @@ export function paintFavicon(color: string, count: number) {
   if (!g) return;
   g.fillStyle = color; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
   if (count > 0) {
-    g.fillStyle = '#08080a'; g.font = 'bold 42px -apple-system, system-ui, sans-serif';
+    g.fillStyle = '#000000'; g.font = 'bold 42px -apple-system, system-ui, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(count > 9 ? '9+' : String(count), 32, 35);
   }

@@ -1,5 +1,5 @@
 import type { Agent, CommandResult, ComposeConfig } from './types.ts';
-import { el } from './dom.ts';
+import { el, clipIcon } from './dom.ts';
 import { defaultCwd, ROOT, underRoot } from './workspace.ts';
 import { lastRuntime, RUNTIMES, runtimeById, rememberRuntime } from './runtimes.ts';
 import { setFocus } from './schedule.ts';
@@ -152,7 +152,7 @@ export function buildComposePane(key: string) {
   const draft = el('textarea');
   draft.placeholder = 'What should it do? Nothing is started until you press Start.';
   const bar = el('div', 'draftbar');
-  const clip = el('button', 'btn ghost small', '📎');
+  const clip = el('button', 'btn ghost small'); clip.appendChild(clipIcon());
   clip.title = 'Attach a file';
   const picker = el('input'); picker.type = 'file'; picker.multiple = true; picker.hidden = true;
   const hint = el('span', 'hint');

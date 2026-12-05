@@ -1,5 +1,5 @@
 import type { Layout, Meta, Prefs, WorkspaceInfo } from './types.ts';
-import { $, monitorIcon } from './dom.ts';
+import { $, monitorIcon, bellIcon, phoneIcon } from './dom.ts';
 import { WS, setWsInfo, inWorkspace, setWsErr } from './workspace.ts';
 import { savePrefs } from './prefs.ts';
 import { keyOf } from './format.ts';
@@ -143,10 +143,11 @@ async function boot() {
   $('#cmdlogClose').onclick = () => ($('#cmdlog').hidden = true);
 
   const snd = $('#btnSound');
-  const paint = () => { snd.textContent = SOUND ? '🔔' : '🔕'; snd.title = SOUND ? 'Sound on' : 'Sound off'; };
+  const paint = () => { snd.replaceChildren(bellIcon(SOUND)); snd.title = SOUND ? 'Sound on' : 'Sound off'; };
   snd.onclick = () => { setSound(!SOUND); localStorage.setItem('fleet.sound', SOUND ? 'on' : 'off'); paint(); if (SOUND) beep('done'); };
   paint();
 
+  $('#btnPush').appendChild(phoneIcon());
   $('#btnPush').onclick = openPush;
 
   window.addEventListener('resize', () => { for (const k of paneKeys()) { try { PD.get(k)?.fit?.fit(); } catch {} } });

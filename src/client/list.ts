@@ -5,7 +5,6 @@ import { savePrefs } from './prefs.ts';
 import { markRead, markUnread, setPinned, TERMINAL, setArchived } from './marks.ts';
 import { keyOf, findAgent, short, dotsEl, ago } from './format.ts';
 import { lane, LANE_ORDER, LANE_LABEL, shellNote } from './lanes.ts';
-import { colorOf, patternOf, patClass } from './identity.ts';
 import { promptStart, activityText, TIMER_TITLE } from './activity.ts';
 import { updateAmbient } from './sound.ts';
 import { paneKeys, locate, showPane } from './layout.ts';
@@ -146,7 +145,7 @@ const selfSig = (a: Agent, l: Lane) => {
   if (sig === undefined) {
     sig = [
       l, a.name, a.unread ? 1 : 0, a.detail, a.activity?.said, a.cwd, a.waitingFor,
-      a.shells, a.archived ? 1 : 0, a.pinned ? 1 : 0, a.alive ? 1 : 0, a.id, colorOf(a), patternOf(a),
+      a.shells, a.archived ? 1 : 0, a.pinned ? 1 : 0, a.alive ? 1 : 0, a.id,
       // The ANCHOR, not the text it produces: `ts` moves when the agent gets a
       // prompt or finishes — twice an hour, not once a second — and the row has
       // to be rebuilt then, or its clock keeps counting from the old moment.
@@ -405,8 +404,7 @@ const ATTN_TITLE: Record<string, string> = { done: 'since it finished', failed: 
 function agentRow(a: Agent, l: Lane) {
   const k = keyOf(a);
   const open = !!locate(k);
-  const row = el('div', `row-agent ${l} ${patClass(a)}` + (open ? ' open' : ''));
-  row.style.setProperty('--c', colorOf(a));
+  const row = el('div', `row-agent ${l}` + (open ? ' open' : ''));
 
   if (a.unread) row.classList.add('unread');
   if (a.pinned) row.classList.add('pinned');

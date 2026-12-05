@@ -122,7 +122,7 @@ export function updateAmbient() {
   const ws = WSINFO ? `${wsLabel()} · ` : (WS === 'main' ? '' : `[${WS}] `);
   document.title = bits.length ? `${badge}${ws}${bits.join(' · ')} — flotilla` : `${ws}flotilla`;
 
-  paintFavicon(needs ? '#fbbf24' : working ? '#4ade80' : unread ? '#7dd3fc' : '#3a3a44', unread);
+  paintFavicon(needs ? '#ffffff' : unread ? '#c4c4c4' : working ? '#8a8a8a' : '#3a3a3a', unread);
 
   /* The floating window reads its numbers from HERE, never from AGENTS itself.
      A second place that counts is a second place that can be wrong, and this
