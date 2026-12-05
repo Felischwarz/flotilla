@@ -1,17 +1,17 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Lane, Layout, WorkspaceInfo } from '../shared/types.ts';
+import type { AgentStatus, Layout, WorkspaceInfo } from '../shared/types.ts';
 
 export interface UiState {
-  unread: Record<string, { at: number; lane: Lane | null }>;
+  unread: Record<string, { at: number; status: AgentStatus | null }>;
   archived: Record<string, number>;
   pinned: Record<string, number>;
-  lanes: Record<string, Lane>;
-  laneAt: Record<string, number>;
+  statuses: Record<string, AgentStatus>;
+  statusAt: Record<string, number>;
   prefs: Record<string, unknown>;
   workspaces: Record<string, Layout>;
   wsInfo: Record<string, WorkspaceInfo>;
-  laneRule: number;
-  autoStopped: Record<string, { at: number; lane: Lane; bytes: number | null }>;
+  statusRule: number;
+  autoStopped: Record<string, { at: number; status: AgentStatus; bytes: number | null }>;
   autoStop: { min: number; waiting: boolean };
 }
 

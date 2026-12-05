@@ -1,6 +1,7 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import type { UiState } from './types.ts';
+import { renameLegacyUiState } from './legacy-names.ts';
 import { DATA_DIR } from './config.ts';
 import { DRAFTS_FILE } from './drafts.ts';
 import { readJsonKeep, writeJsonAtomic } from './store.ts';
@@ -13,16 +14,16 @@ export let ui: UiState | null = null, uiLoading: Promise<UiState> | null = null;
 export async function getUi() {
   if (ui) return ui;
   uiLoading ||= (async () => {
-    const u = (await readJsonKeep<Partial<UiState> | null>(UI_FILE, null) || {}) as UiState;
+    const u = renameLegacyUiState(await readJsonKeep<Record<string, unknown> | null>(UI_FILE, null) || {}) as UiState;
     u.unread ||= {};
     u.archived ||= {};
     u.pinned ||= {};
-    u.lanes ||= {};
-    u.laneAt ||= {};
+    u.statuses ||= {};
+    u.statusAt ||= {};
     u.prefs ||= {};
     u.workspaces ||= {};
     u.wsInfo ||= {};
-    u.laneRule ??= 0;
+    u.statusRule ??= 0;
     u.autoStopped ||= {};
 
     u.autoStop ||= { min: AUTO_STOP_DEFAULT_MIN, waiting: true };

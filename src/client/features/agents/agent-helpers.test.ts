@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import type { Agent } from '../../../shared/types.ts';
 import { groupAgents, mustAnswerInTerminal, nextNeedingAttention } from './agent-helpers.ts';
 
-const agent = (id: string, over: Partial<Agent> = {}) => ({ id, sessionId: id, name: id, kind: 'background', lane: 'idle', ...over }) as Agent;
+const agent = (id: string, over: Partial<Agent> = {}) => ({ id, sessionId: id, name: id, kind: 'background', status: 'idle', ...over }) as Agent;
 
 test('groups come most urgent first, a failed agent counts as needing you, archived and interactive are skipped', () => {
   const groups = groupAgents([
-    agent('d', { lane: 'done' }), agent('n', { lane: 'needs' }), agent('w', { lane: 'working' }), agent('f', { lane: 'failed' }),
-    agent('gone', { lane: 'needs', archived: true }), agent('cli', { kind: 'interactive' }),
+    agent('d', { status: 'done' }), agent('n', { status: 'needs' }), agent('w', { status: 'working' }), agent('f', { status: 'failed' }),
+    agent('gone', { status: 'needs', archived: true }), agent('cli', { kind: 'interactive' }),
   ]);
   assert.deepEqual(groups.map((g) => g.id), ['needs', 'working', 'done']);
   assert.deepEqual(groups[0].agents.map((a) => a.id).sort(), ['f', 'n']);
@@ -21,8 +21,8 @@ test('search needs every word, and a missing field never matches the word "null"
 });
 
 test('the queue walks A, B, C and wraps, instead of bouncing between the first two', () => {
-  const [a, b, c] = ['a', 'b', 'c'].map((id) => agent(id, { lane: 'needs' }));
-  const agentsInListOrder = [a, b, c, agent('z', { lane: 'done' })];
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => agent(id, { status: 'needs' }));
+  const agentsInListOrder = [a, b, c, agent('z', { status: 'done' })];
   assert.equal(nextNeedingAttention(agentsInListOrder, a)?.id, 'b');
   assert.equal(nextNeedingAttention(agentsInListOrder, b)?.id, 'c');
   assert.equal(nextNeedingAttention(agentsInListOrder, c)?.id, 'a');

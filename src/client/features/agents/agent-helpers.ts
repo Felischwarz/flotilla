@@ -1,4 +1,4 @@
-import type { Agent, Lane as AgentStatus } from '../../../shared/types.ts';
+import type { Agent, AgentStatus } from '../../../shared/types.ts';
 
 const STATUS_GROUPS: { id: string; label: string; statuses: AgentStatus[] }[] = [
   { id: 'needs', label: 'Needs you', statuses: ['needs', 'failed'] },
@@ -11,10 +11,10 @@ const ATTENTION_STATUSES: AgentStatus[] = ['needs', 'failed'];
 export const needsAttention = (a: Agent) => ATTENTION_STATUSES.includes(statusOf(a));
 
 export const agentKey = (a: Agent) => a.id || 'sess:' + a.sessionId;
-export const statusOf = (a: Agent): AgentStatus => a.lane || 'idle';
+export const statusOf = (a: Agent): AgentStatus => a.status || 'idle';
 export const agentName = (a: Agent) => a.name || a.id || 'session';
 export const statusLabel = (status: AgentStatus) => STATUS_LABELS[status];
-export const lastActivityAt = (a: Agent) => a.laneAt || a.lastPromptAt || Date.parse(a.updatedAt || a.createdAt || '') || a.startedAt || 0;
+export const lastActivityAt = (a: Agent) => a.statusAt || a.lastPromptAt || Date.parse(a.updatedAt || a.createdAt || '') || a.startedAt || 0;
 
 export const agentSummary = (a: Agent) => a.waitingFor || a.activity?.said || a.detail || a.intent || (a.cwd || '').split('/').filter(Boolean).pop() || '';
 

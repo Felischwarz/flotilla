@@ -1,7 +1,6 @@
-import type { Agent, CommandResult, Lane, Meta, TranscriptEvent } from '../../shared/types.ts';
+import type { Agent, CommandResult, AgentStatus, Meta, TranscriptEvent } from '../../shared/types.ts';
 
-export type AgentStatus = Lane;
-export type { Agent, Meta, TranscriptEvent };
+export type { Agent, AgentStatus, Meta, TranscriptEvent };
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(path, body === undefined ? { cache: 'no-store' } : {

@@ -1,4 +1,4 @@
-export type Lane = 'needs' | 'failed' | 'working' | 'done' | 'stopped' | 'idle';
+export type AgentStatus = 'needs' | 'failed' | 'working' | 'done' | 'stopped' | 'idle';
 
 export interface Activity {
   kind: 'thinking' | 'tool' | 'writing';
@@ -25,7 +25,7 @@ export interface Agent {
   output: unknown;
   kind: string;
   pid: number | null;
-  status: string | null;
+  processStatus: string | null;
   waitingFor: string | null;
   name: string | null;
   alive: boolean;
@@ -44,8 +44,8 @@ export interface Agent {
   effort?: string | null;
   activity?: Activity;
 
-  lane?: Lane;
-  laneAt?: number | null;
+  status?: AgentStatus;
+  statusAt?: number | null;
   unread?: boolean;
   archived?: boolean;
   archivedAt?: number | null;

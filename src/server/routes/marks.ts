@@ -14,7 +14,7 @@ export const marksRoutes: Routes = {
     const u = await getUi();
     if (!b.key) return sendJSON(res, 400, { error: 'bad key' });
     const key = b.key as string;
-    if (b.unread) u.unread[key] = { at: Date.now(), lane: u.lanes[key] || null };
+    if (b.unread) u.unread[key] = { at: Date.now(), status: u.statuses[key] || null };
     else delete u.unread[key];
     saveUi();
     return sendJSON(res, 200, { ok: true });

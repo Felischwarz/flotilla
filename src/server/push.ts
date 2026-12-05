@@ -1,15 +1,16 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import type { Agent, Lane } from '../shared/types.ts';
+import { renameLegacyPushConfig } from './legacy-names.ts';
+import type { Agent, AgentStatus } from '../shared/types.ts';
 
 interface PushConfig {
   enabled: boolean; server: string; topic: string; token: string;
-  lanes: Partial<Record<Lane, boolean>>; replies: boolean; detail: boolean; quietMs: number;
+  statuses: Partial<Record<AgentStatus, boolean>>; replies: boolean; detail: boolean; quietMs: number;
 }
 interface PushPatch {
   enabled?: unknown; server?: unknown; topic?: unknown; token?: unknown;
-  replies?: unknown; detail?: unknown; lanes?: Partial<Record<Lane, unknown>>;
+  replies?: unknown; detail?: unknown; statuses?: Partial<Record<AgentStatus, unknown>>;
 }
 interface NtfyAction { action: 'http'; label: string; method: 'POST'; url: string; headers: Record<string, string>; body: string; clear: boolean }
 interface PublishBody { title: string; message: string; priority: number; tags: string[]; actions?: NtfyAction[] }
@@ -23,7 +24,7 @@ const DEFAULTS: PushConfig = {
   server: 'https://ntfy.sh',
   topic: '',
   token: '',
-  lanes: { done: true, failed: true, needs: true },
+  statuses: { done: true, failed: true, needs: true },
   replies: false,
   detail: false,
   quietMs: 20000,
@@ -37,8 +38,8 @@ export function initPush(dataDir: string) { FILE = path.join(dataDir, 'push.json
 async function load() {
   if (cfg) return cfg;
   let saved: Partial<PushConfig> = {};
-  try { saved = JSON.parse(await fsp.readFile(FILE, 'utf8')); } catch {}
-  cfg = { ...DEFAULTS, ...saved, lanes: { ...DEFAULTS.lanes, ...(saved.lanes || {}) } };
+  try { saved = renameLegacyPushConfig(JSON.parse(await fsp.readFile(FILE, 'utf8'))); } catch {}
+  cfg = { ...DEFAULTS, ...saved, statuses: { ...DEFAULTS.statuses, ...(saved.statuses || {}) } };
   return cfg;
 }
 
@@ -53,7 +54,7 @@ export async function pushState() {
   const c = await load();
   return {
     enabled: c.enabled, server: c.server, topic: c.topic, hasToken: Boolean(c.token),
-    lanes: c.lanes, replies: c.replies, detail: c.detail,
+    statuses: c.statuses, replies: c.replies, detail: c.detail,
     subscribed: SUB.alive, lastError: SUB.lastError, lastIn: SUB.lastIn, sent: STATS.sent,
   };
 }
@@ -66,7 +67,7 @@ export async function setPush(patch: PushPatch) {
   if (typeof patch.token === 'string') c.token = patch.token.trim();
   if (typeof patch.replies === 'boolean') c.replies = patch.replies;
   if (typeof patch.detail === 'boolean') c.detail = patch.detail;
-  if (patch.lanes) for (const k of ['done', 'failed', 'needs'] satisfies Lane[]) if (typeof patch.lanes[k] === 'boolean') c.lanes[k] = patch.lanes[k] as boolean;
+  if (patch.statuses) for (const k of ['done', 'failed', 'needs'] satisfies AgentStatus[]) if (typeof patch.statuses[k] === 'boolean') c.statuses[k] = patch.statuses[k] as boolean;
   await save();
   syncSubscription();
   return pushState();
@@ -103,19 +104,19 @@ async function publish(c: PushConfig, body: PublishBody) {
   return id;
 }
 
-const LANE_WORD: Partial<Record<Lane, string>> = { done: 'done', failed: 'failed', needs: 'needs you' };
-const LANE_TAG: Partial<Record<Lane, string>> = { done: 'white_check_mark', failed: 'x', needs: 'raising_hand' };
-const LANE_PRIO: Partial<Record<Lane, number>> = { done: 3, failed: 4, needs: 4 };
+const STATUS_WORD: Partial<Record<AgentStatus, string>> = { done: 'done', failed: 'failed', needs: 'needs you' };
+const STATUS_TAG: Partial<Record<AgentStatus, string>> = { done: 'white_check_mark', failed: 'x', needs: 'raising_hand' };
+const STATUS_PRIORITY: Partial<Record<AgentStatus, number>> = { done: 3, failed: 4, needs: 4 };
 
 const lastFire = new Map<string, number>();
 export let LAST_TARGET: string | null = null;
 
-export async function notifyLane(agent: Agent, lane: Lane, { detailLine = '' }: { detailLine?: string } = {}) {
+export async function notifyStatus(agent: Agent, status: AgentStatus, { detailLine = '' }: { detailLine?: string } = {}) {
   const c = await load();
-  if (!c.enabled || !c.topic || !c.lanes[lane]) return;
+  if (!c.enabled || !c.topic || !c.statuses[status]) return;
 
   const key = agent.id || ('sess:' + agent.sessionId);
-  const gate = `${key}|${lane}`;
+  const gate = `${key}|${status}`;
   const now = Date.now();
   if (now - (lastFire.get(gate) || 0) < c.quietMs) return;
   lastFire.set(gate, now);
@@ -136,16 +137,16 @@ export async function notifyLane(agent: Agent, lane: Lane, { detailLine = '' }: 
       headers: { ...(c.token ? { Authorization: 'Bearer ' + c.token } : {}) },
       body: `#${id} ${text}`, clear: true,
     });
-    if (lane === 'needs') actions.push(say('Yes', 'yes'), say('Continue', 'continue'));
+    if (status === 'needs') actions.push(say('Yes', 'yes'), say('Continue', 'continue'));
     else actions.push(say('Continue', 'continue'));
   }
 
   try {
     await publish(c, {
-      title: `${name} — ${LANE_WORD[lane] || lane}`,
+      title: `${name} — ${STATUS_WORD[status] || status}`,
       message: lines.join('\n') || name,
-      tags: [LANE_TAG[lane] || 'satellite'],
-      priority: LANE_PRIO[lane] || 3,
+      tags: [STATUS_TAG[status] || 'satellite'],
+      priority: STATUS_PRIORITY[status] || 3,
       actions: actions.length ? actions : undefined,
     });
   } catch (e) { SUB.lastError = errorText(e); }

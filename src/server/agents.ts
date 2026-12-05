@@ -5,7 +5,7 @@ import { JOBS_DIR } from './config.ts';
 import { runClaude } from './claude.ts';
 import { readTail, findTranscript } from './transcript.ts';
 import { getRuntimeMap } from './runtime-keys.ts';
-import { trackLanes } from './lane-tracker.ts';
+import { trackStatuses } from './status-tracker.ts';
 import type { Activity, Agent } from '../shared/types.ts';
 
 interface JobState {
@@ -149,7 +149,7 @@ function mergeAgents(jobs: JobRec[], live: LiveAgent[]): Agent[] {
   const bySession = new Map<string, Agent>();
 
   for (const j of jobs) {
-    const rec: Agent = { ...j, kind: 'background', pid: null, status: null, waitingFor: null, name: null, alive: false, stateLive: false };
+    const rec: Agent = { ...j, kind: 'background', pid: null, processStatus: null, waitingFor: null, name: null, alive: false, stateLive: false };
     byId.set(j.id, rec);
     if (j.sessionId) bySession.set(j.sessionId, rec);
   }
@@ -169,14 +169,14 @@ function mergeAgents(jobs: JobRec[], live: LiveAgent[]): Agent[] {
         createdAt: s.startedAt ? new Date(s.startedAt).toISOString() : null,
         updatedAt: null, output: null,
         kind: s.kind || 'interactive',
-        pid: null, status: null, waitingFor: null, name: null, alive: false,
+        pid: null, processStatus: null, waitingFor: null, name: null, alive: false,
       };
       if (rec.id) byId.set(rec.id, rec);
       else byId.set('sess:' + (rec.sessionId || Math.random()), rec);
     }
     rec.kind = s.kind || rec.kind;
     rec.pid = s.pid ?? null;
-    rec.status = s.status ?? null;
+    rec.processStatus = s.status ?? null;
     rec.waitingFor = s.waitingFor ?? null;
     rec.name = s.name ?? rec.name;
     rec.alive = Boolean(s.pid);
@@ -189,7 +189,7 @@ function mergeAgents(jobs: JobRec[], live: LiveAgent[]): Agent[] {
   const list = [...byId.values()];
 
   const rank = (a: Agent) => {
-    if (a.waitingFor || a.status === 'waiting') return 0;
+    if (a.waitingFor || a.processStatus === 'waiting') return 0;
     if (a.stateLive && a.state === 'blocked' && a.alive) return 0;
     if (a.state === 'working' && a.tempo === 'active') return 1;
     if (a.alive && a.state === 'working') return 2;
@@ -308,7 +308,7 @@ async function enrichLive(list: Agent[]) {
       a.tmtime = st.mtimeMs;
     } catch { return; }
 
-    const busy = a.alive && (a.state === 'working' || a.status === 'busy');
+    const busy = a.alive && (a.state === 'working' || a.processStatus === 'busy');
 
     const key = `${st.mtimeMs}:${st.size}:${busy ? 1 : 0}`;
     const hit = tailCache.get(a.sessionId);
@@ -331,7 +331,7 @@ async function enrichLive(list: Agent[]) {
       if (seen.model || seen.effort) cfgSeen.set(a.sessionId, seen);
       a.model = seen.model || null;
       a.effort = seen.effort || null;
-      if (!a.waitingFor && a.alive && a.status === 'idle' && a.state === 'working') {
+      if (!a.waitingFor && a.alive && a.processStatus === 'idle' && a.state === 'working') {
         const since = stalledSince(text);
         if (since && Date.now() - since > STALL_MS) {
           a.waitingFor = 'stalled: a background result arrived but never woke it. Reply to nudge it.';
@@ -359,7 +359,7 @@ export function snapshot(): Promise<Agent[]> {
 }
 async function buildSnapshot() {
   const [jobs, live] = await Promise.all([readJobStates(), readAgentsJson()]);
-  const list = await trackLanes(await enrichLive(mergeAgents(jobs, live)));
+  const list = await trackStatuses(await enrichLive(mergeAgents(jobs, live)));
 
   const map: Record<string, string> = await getRuntimeMap();
   for (const a of list) a.runtime = (a.id && map[a.id]) || (a.onBedrock ? 'bedrock' : DEFAULT_RUNTIME);
