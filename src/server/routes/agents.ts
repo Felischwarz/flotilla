@@ -12,7 +12,7 @@ import { sendJSON, readBody } from '../http.ts';
 import { feedSeq, sseClients } from '../feed.ts';
 import type { Routes } from '../types.ts';
 
-const ACTIONS: Partial<Record<string, string>> = { stop: 'stop', respawn: 'respawn', rm: 'rm' };
+const ACTIONS = new Set(['stop', 'respawn', 'rm']);
 
 export const agentsRoutes: Routes = {
   // The sequence number goes with it: this is also how a browser that lost
@@ -67,14 +67,15 @@ export const agentsRoutes: Routes = {
 
   'POST /api/action': async ({ req, res }) => {
     const b = await readBody(req);
-    const sub = ACTIONS[String(b.action)];
-    if (!sub) return sendJSON(res, 400, { error: 'unknown action' });
-    if (!SHORT_ID.test(String(b.id || ''))) return sendJSON(res, 400, { error: 'invalid id' });
-    if (sub === 'respawn' && (await snapshot()).find((a) => a.id === b.id)?.runtime === 'bedrock') {
+    const sub = String(b.action);
+    if (!ACTIONS.has(sub)) return sendJSON(res, 400, { error: 'unknown action' });
+    const id = String(b.id || '');
+    if (!SHORT_ID.test(id)) return sendJSON(res, 400, { error: 'invalid id' });
+    if (sub === 'respawn' && (await snapshot()).find((a) => a.id === id)?.runtime === 'bedrock') {
       const why = await bedrockBlocked();
       if (why) return sendJSON(res, 403, { error: why });
     }
-    const r = await runClaude([sub, b.id as string]);
+    const r = await runClaude([sub, id]);
     agentsCache.at = 0;
     return sendJSON(res, 200, r);
   },
