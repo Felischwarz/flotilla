@@ -9,19 +9,25 @@
     "darwin"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "scripts": {
     "build": "rm -rf dist && bun build src/client/index.html --outdir dist/public --minify --sourcemap=linked",
-    "start": "bun run build && node src/server/main.js",
-    "//postinstall": "npm ships node-pty's darwin spawn-helper without its exec bit; without this every pty.spawn fails with 'posix_spawnp failed'.",
-    "postinstall": "chmod +x node_modules/node-pty/prebuilds/*/spawn-helper 2>/dev/null || true",
-    "test": "node src/server/runtimes.test.js"
+    "start": "bun run build && node src/server/main.ts",
+    "typecheck": "tsc && tsc -p src/client",
+    "test": "node --test 'src/**/*.test.ts'",
+    "//postinstall": "node-pty's darwin spawn-helper is unpacked without its exec bit; without this every pty.spawn fails with 'posix_spawnp failed'.",
+    "postinstall": "chmod +x node_modules/node-pty/prebuilds/*/spawn-helper 2>/dev/null || true"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/xterm": "^5.5.0",
     "node-pty": "^1.1.0",
     "ws": "^8.21.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2"
   }
 }
