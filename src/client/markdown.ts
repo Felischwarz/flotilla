@@ -3,9 +3,11 @@ import { esc } from './dom.ts';
 /* --------------------------------------------------------------- markdown */
 export function md(src?: string | null) {
   const fences: string[] = []; let s = String(src ?? '');
+  // Fences are parked behind a NUL-delimited marker: it cannot occur in a
+  // transcript, and unlike a space it survives the trim() further down.
   s = s.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
     fences.push(`<pre>${lang ? `<span class="lang">${esc(lang)}</span>` : ''}<code>${esc(code.replace(/\n$/, ''))}</code></pre>`);
-    return ` F${fences.length - 1} `;
+    return `\u0000F${fences.length - 1}\u0000`;
   });
   s = esc(s);
   s = s.replace(/(^\|.+\|\s*$\n^\|[-: |]+\|\s*$\n(?:^\|.*\|\s*$\n?)*)/gm, (block) => {
@@ -31,8 +33,8 @@ export function md(src?: string | null) {
   s = s.split(/\n{2,}/).map((p) => {
     const t = p.trim(); if (!t) return '';
     if (/^<(h[123]|ul|ol|pre|blockquote|table|hr|div)/.test(t)) return t;
-    if (/^ F\d+ $/.test(t)) return t;
+    if (/^\u0000F\d+\u0000$/.test(t)) return t;
     return '<p>' + t.replace(/\n/g, '<br>') + '</p>';
   }).join('\n');
-  return s.replace(/ F(\d+) /g, (_, i) => fences[Number(i)]);
+  return s.replace(/\u0000F(\d+)\u0000/g, (_, i) => fences[Number(i)]);
 }
