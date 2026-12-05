@@ -1,15 +1,5 @@
 import { execFile } from 'node:child_process';
 
-/**
- * Dev servers currently listening.
- *
- * WHY THIS SITS IN A CONTEXT PANEL: many agents on one repo is the case where
- * waste multiplies, and the visible symptom is a pile of half-dead dev servers
- * — measured in one repo: five running, four orphaned. Those cost CPU and RAM
- * rather than tokens directly; the honest token line is the one above it
- * (agents × baseline). Both belong to the same question: what is this repo
- * paying for the fact that eight agents work on it at once?
- */
 export interface DevServer { port: number; cmd: string; pids: number[] }
 
 export async function devServers(): Promise<DevServer[]> {

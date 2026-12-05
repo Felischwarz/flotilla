@@ -1,6 +1,3 @@
-/* The shapes that cross the wire. The server builds them, the page reads them,
-   and both import them from here so the two cannot disagree about a field. */
-
 export type Lane = 'needs' | 'failed' | 'working' | 'done' | 'stopped' | 'idle';
 
 export interface Activity {
@@ -12,14 +9,11 @@ export interface Activity {
   effort: string | null;
 }
 
-/** One agent, as merged from state.json, `claude agents --json` and the
- *  transcript tail. The optional fields are added along the way: a record that
- *  has been through the whole snapshot carries all of them. */
 export interface Agent {
   id: string | null;
   sessionId: string | null;
   state: string | null;
-  /** true when `state` came from the daemon rather than a possibly stale file */
+
   stateLive: boolean;
   tempo: string | null;
   detail: string | null;
@@ -37,14 +31,12 @@ export interface Agent {
   alive: boolean;
   startedAt?: number;
 
-  // from state.json only
   shells?: number;
   inflight?: number;
   monitors?: number;
   wakeAt?: number | null;
   onBedrock?: boolean;
 
-  // from the transcript
   tsize?: number;
   tmtime?: number;
   lastPromptAt?: number | null;
@@ -52,7 +44,6 @@ export interface Agent {
   effort?: string | null;
   activity?: Activity;
 
-  // from flotilla's own state
   lane?: Lane;
   laneAt?: number | null;
   unread?: boolean;
@@ -82,7 +73,7 @@ export interface TranscriptEvent {
   ts: string | null;
   blocks: Block[];
   sidechain?: boolean;
-  /** a user line that a human actually typed */
+
   prompt?: boolean;
   model?: string | null;
   usage?: TokenUsage;
@@ -100,10 +91,9 @@ export interface ComposeConfig {
 
 export interface LayoutPane { key: string; h?: number; compose?: ComposeConfig }
 export interface LayoutColumn { w: number; panes: LayoutPane[] }
-/** The desk of one window: columns of stacked panes. */
+
 export interface Layout { cols: LayoutColumn[] }
 
-/** The folder a workspace is about. */
 export interface WorkspaceInfo {
   root: string;
   title: string;
@@ -137,5 +127,4 @@ export interface Meta {
   defaultEffort: string;
 }
 
-/** The result of one `claude …` command, shown to the user as the command it ran. */
 export interface CommandResult { ok: boolean; stdout: string; stderr: string; cmd: string }

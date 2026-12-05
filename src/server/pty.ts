@@ -9,11 +9,6 @@ import { snapshot, agentsCache } from './agents.ts';
 import { getUi, saveUi } from './ui-state.ts';
 import { fromThisPage } from './http.ts';
 
-// ---------------------------------------------------------------------------
-// PTY — a real terminal running real `claude attach`. The human types into it.
-// ---------------------------------------------------------------------------
-// The terminal is the most dangerous door in the house: whoever holds the
-// socket types into a live agent. Same rule as every HTTP request above.
 export function attachPty(server: Server) {
   const wss = new WebSocketServer({ server, path: '/pty', verifyClient: ({ req }: { req: IncomingMessage }) => fromThisPage(req) });
   wss.on('connection', onConnection);
@@ -61,22 +56,11 @@ function onConnection(ws: WebSocket, req: IncomingMessage) {
     try { term.write(s); } catch {}
   });
 
-  // Closing the panel detaches. Per Claude Code's own contract, detaching never
-  // stops a background session.
   ws.on('close', () => { try { term.kill(); } catch {} });
 }
 
 interface SendResult { ok: boolean; error?: string }
 
-/* THE SAME SEND, WITHOUT A BROWSER.
- *
- * A reply from the phone must not be a second way of talking to an agent —
- * it is the dashboard's Send button, run here. Same `claude attach`, same
- * wait for the drawn prompt, same bracketed paste, same Enter. The wait is
- * the whole trick: `claude attach` prints "Attaching…" seconds before it can
- * hear anything, and text typed into that window is lost without a trace.
- * The `❯` is the first thing that means someone is listening.
- */
 function sendToAgent(id: string, text: string): Promise<SendResult> {
   return new Promise<SendResult>((resolve) => {
     if (!SHORT_ID.test(id || '')) return resolve({ ok: false, error: 'invalid id' });
@@ -106,18 +90,16 @@ function sendToAgent(id: string, text: string): Promise<SendResult> {
       seen += d;
       if (!seen.includes('❯')) return;
       ready = true;
-      // CR would submit at every line break; LF is a newline inside the prompt.
+
       term.write('\x1b[200~' + body + '\x1b[201~');
-      // The paste must land as one block before Enter follows on the same pipe.
+
       setTimeout(() => { try { term.write('\r'); } catch {} }, 250);
-      // And Enter must reach the daemon before we detach out from under it.
+
       setTimeout(() => finish({ ok: true }), 1500);
     });
   });
 }
 
-/** What the phone's reply actually does. Answering is reading, so the unread
- *  mark comes off here too — otherwise every reply sent from the phone leaves a dot. */
 export async function routeReply(id: string, text: string) {
   const a = (await snapshot()).find((x) => x.id === id);
   if (!a) return { ok: false, error: 'no agent with #' + id };

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type TranscriptEvent } from '@/lib/api';
 
-/** One conversation: read whole once, then only what was appended. */
 export function useTranscript(sessionId: string | null) {
   const [events, setEvents] = useState<TranscriptEvent[]>([]);
   const [loading, setLoading] = useState(false);

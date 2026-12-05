@@ -3,7 +3,6 @@ import { api, type Agent } from '@/lib/api';
 import { errorText } from '@/lib/format';
 import { keyOf } from './agents';
 
-/** Everything you can do to one agent. One at a time; a failure becomes `error`. */
 export function useAgentActions(agent: Agent, onChanged: () => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

@@ -10,15 +10,6 @@ export const PROJECTS_DIR = path.join(CLAUDE_DIR, 'projects');
 export const PUBLIC_DIR = path.join(ROOT, 'dist', 'public');
 
 export const PORT = Number(process.env.FLOTILLA_PORT || 4823);
-export const HOST = '127.0.0.1'; // localhost only, never exposed
+export const HOST = '127.0.0.1';
 
-// ---------------------------------------------------------------------------
-// Our own data dir. This is the ONLY place this program writes, and it is
-// deliberately outside ~/.claude so the read-only guarantee toward Claude Code
-// stays a property of the layout, not of my care.
-// ---------------------------------------------------------------------------
-/* FLOTILLA_DATA_DIR exists for exactly one case: a second instance on another
-   port, to try a change while the real one keeps running. Sharing this dir
-   would make two servers overwrite each other's read/archive state and answer
-   the same phone reply twice. */
 export const DATA_DIR = process.env.FLOTILLA_DATA_DIR || path.join(HOME, '.flotilla');

@@ -8,12 +8,7 @@ import { underRoot, repoRootOf, checkRoot, newWsName } from '../workspaces.ts';
 import type { Routes, SseClient } from '../types.ts';
 
 export const workspacesRoutes: Routes = {
-  // The whole visual arrangement lives here, so a reload, a server restart and
-  // a reboot all come back to the same desk.
-  // A layout is only ever REPLACED, never deleted: a post without one is a
-  // bug in a page, and a bug must not be able to take a desk with it.
-  // The other windows of the same workspace get it at once, so two tabs of
-  // one desk stop overwriting each other with what they remembered.
+
   'POST /api/workspace': async ({ req, res }) => {
     const b = await readBody(req, 8 * 1024 * 1024);
     const u = await getUi();
@@ -41,7 +36,7 @@ export const workspacesRoutes: Routes = {
         live: live[name] || 0,
       };
     });
-    // the folders agents actually work in, a nested one counted with the one around it
+
     const roots = new Map();
     for (const a of agents) if (a.cwd && !a.archived) { const r = repoRootOf(a.cwd); roots.set(r, (roots.get(r) || 0) + 1); }
     const kept = new Map();

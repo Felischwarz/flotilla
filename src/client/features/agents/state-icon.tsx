@@ -5,8 +5,6 @@ import { cn } from '@/lib/utils';
 
 const ICON = { needs: CircleAlert, failed: X, working: LoaderCircle, done: Check, idle: Circle, stopped: Square };
 
-/** State is a shape plus its word, never a colour and never the shape alone. */
-/** `decorative` when the word is written right beside it, so it is not read out twice. */
 export function StateIcon({ lane, decorative, className }: { lane: Lane; decorative?: boolean; className?: string }) {
   const Icon = ICON[lane];
   const urgent = lane === 'needs' || lane === 'failed';

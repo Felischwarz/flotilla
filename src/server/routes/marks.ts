@@ -20,10 +20,6 @@ export const marksRoutes: Routes = {
     return sendJSON(res, 200, { ok: true });
   },
 
-  /* With workspaces, "everything" is everything IN THIS WINDOW: the browser
-     sends the keys it shows. Clearing all of them from a second workspace
-     would wipe the unread marks of a folder you are not even looking at.
-     No `keys` = the old meaning, for a tab still running the old page. */
   'POST /api/read-all': async ({ req, res }) => {
     const b = await readBody(req, 4 * 1024 * 1024).catch((): Body => ({}));
     const u = await getUi();
@@ -42,13 +38,9 @@ export const marksRoutes: Routes = {
     if (b.archived) {
       u.archived[key] = Date.now();
       delete u.unread[key];
-      // A pin means "keep it in sight"; the archive is the opposite room. The
-      // two cannot both be true, and a pin on a row that cannot be drawn is a
-      // ghost you can never take off again.
+
       delete u.pinned[key];
-      // Archiving is a dashboard-side hide. Stopping is what actually frees
-      // the ~460 MB, so it is offered here — but it is a real mutation and is
-      // therefore always reported back as the command it ran.
+
       if (b.stop && SHORT_ID.test(key)) {
         const r = await runClaude(['stop', key]);
         agentsCache.at = 0;
@@ -59,10 +51,6 @@ export const marksRoutes: Routes = {
     return sendJSON(res, 200, out);
   },
 
-  /* PINNED sits beside ARCHIVED, and for the same reason: it is a mark YOU
-     put on an agent, so it has to survive a reload and be there in the second
-     window too. The value is WHEN it was pinned — the newest pin goes on top,
-     so pinning a second chat never pushes the first one out of view. */
   'POST /api/pin': async ({ req, res }) => {
     const b = await readBody(req);
     const u = await getUi();
@@ -95,11 +83,6 @@ export const marksRoutes: Routes = {
     });
   },
 
-  /* Attachments. A browser is never told the real path of a dropped file, so
-     the file has to be written somewhere the agent can read and then referred
-     to by path — which is exactly what Claude Code's own Remote Control does
-     with attachments from the phone. It lands in OUR data dir, never in your
-     repo, and the reference goes into the prompt as plain text. */
   'POST /api/attach': async ({ req, res }) => {
     const raw = String(req.headers['x-filename'] || 'file');
     let name = path.basename(decodeURIComponent(raw)).replace(/[/\\]/g, '');
@@ -113,7 +96,6 @@ export const marksRoutes: Routes = {
     const dir = path.join(DATA_DIR, 'attachments', day);
     await fsp.mkdir(dir, { recursive: true });
 
-    // never overwrite: two files called notes.pdf are two different files
     let file = path.join(dir, name), n = 1;
     const ext = path.extname(name), stem = name.slice(0, name.length - ext.length);
     while (true) {
@@ -127,7 +109,7 @@ export const marksRoutes: Routes = {
   'GET /api/drafts': async ({ res }) => sendJSON(res, 200, { drafts: await getDrafts() }),
 
   'POST /api/drafts': async ({ req, res }) => {
-    const b = await readBody(req, 4 * 1024 * 1024); // pages of ideas are expected
+    const b = await readBody(req, 4 * 1024 * 1024);
     if (typeof b.key !== 'string' || !b.key) return sendJSON(res, 400, { error: 'bad key' });
     const d = await setDraft(b.key, typeof b.text === 'string' ? b.text : '');
     return sendJSON(res, 200, { ok: true, count: Object.keys(d).length });

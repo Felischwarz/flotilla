@@ -129,7 +129,6 @@
     }
 }
 
-/* A conversation's markdown. react-markdown emits plain tags, so they are styled by tag. */
 .prose-flotilla { font-size: 0.9375rem; line-height: 1.65; overflow-wrap: anywhere; }
 .prose-flotilla > * + * { margin-top: 0.7em; }
 .prose-flotilla h1, .prose-flotilla h2, .prose-flotilla h3 { font-weight: 600; line-height: 1.3; }

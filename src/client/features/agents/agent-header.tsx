@@ -7,7 +7,6 @@ import type { AgentActions } from './use-agent-actions';
 
 interface Props { agent: Agent; actions: AgentActions; onOpenTerminal: () => void; onBack?: () => void }
 
-/** Name, state, and the one action that fits the state. The rest is in the menu. */
 export function AgentHeader({ agent, actions, onOpenTerminal, onBack }: Props) {
   const lane = laneOf(agent);
   return (

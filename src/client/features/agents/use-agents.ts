@@ -2,9 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type Agent } from '@/lib/api';
 import { keyOf } from './agents';
 
-/** The fleet, live. The server sends the whole list or only what moved; a
- *  difference is applied only on top of the list it was computed against, and
- *  anything else is answered by asking for the whole list again. */
 export function useAgents() {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [connected, setConnected] = useState(true);

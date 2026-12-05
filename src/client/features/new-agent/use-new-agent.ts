@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { api, type Meta } from '@/lib/api';
 import { errorText } from '@/lib/format';
 
-/** The form behind "New agent": what the server offers, what you typed, and starting it. */
 export function useNewAgent(open: boolean, onStarted: () => void) {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [form, setForm] = useState({ prompt: '', cwd: '' });

@@ -4,9 +4,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Body } from './types.ts';
 import { PUBLIC_DIR, PORT } from './config.ts';
 
-// ---------------------------------------------------------------------------
-// HTTP
-// ---------------------------------------------------------------------------
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
 
 export function sendJSON(res: ServerResponse, code: number, obj: unknown) {
@@ -15,7 +12,6 @@ export function sendJSON(res: ServerResponse, code: number, obj: unknown) {
   res.end(body);
 }
 
-/** Raw bytes, for uploads. Resolves null if the limit is exceeded. */
 export function readRaw(req: IncomingMessage, limit: number) {
   return new Promise<Buffer | null>((resolve) => {
     let n = 0; const chunks: Buffer[] = [];
@@ -51,16 +47,6 @@ export async function serveStatic(res: ServerResponse, pathname: string) {
   }
 }
 
-/* ONLY THIS PAGE MAY DRIVE THE SERVER. Binding 127.0.0.1 keeps other machines
-   out, not other websites: any page open in the same browser can reach
-   127.0.0.1 as well. A form post or a no-cors fetch needs no preflight, and a
-   WebSocket is not covered by CORS at all, so without a check a page you merely
-   visit could start an agent or type into one of its terminals. Two headers
-   close that. Host must name this machine, which defeats DNS rebinding (a
-   hostile domain re-pointed at 127.0.0.1 still sends its own name). Origin,
-   which a browser attaches to every cross-origin request and every WebSocket
-   handshake, must be this page or absent; absent means curl or another local
-   program, which could run `claude` directly anyway. */
 const LOCAL_NAMES = new Set(['127.0.0.1', 'localhost', '[::1]']);
 export function fromThisPage(req: IncomingMessage) {
   const host = /^(\[[^\]]+\]|[^:]+)(?::(\d+))?$/.exec(String(req.headers.host || ''));

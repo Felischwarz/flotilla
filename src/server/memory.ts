@@ -1,26 +1,3 @@
-/* MEMORY — what this machine spends its RAM on, in the fleet's own words.
-
-   Why this exists: a Mac "lags at 8 GB of agents" when everything together
-   wants far more than it has — browser, editor and agent trees side by side —
-   and whatever does not fit lives compressed or on disk (swap).
-   Activity Monitor answers "which process"; the question here is "which KIND of
-   thing", because the levers are kinds: stop finished agents, close a browser,
-   kill a forgotten test Chrome.
-
-   Three sources, three prices:
-     vm_stat + sysctl   ~20 ms   the machine's own split of physical RAM
-     ps                 ~0.7 s   the process tree (who started whom), at load 75
-     top -l 1           ~8 s     the physical FOOTPRINT per process, at load 75
-
-   RSS (what `ps` reports) is the wrong number under pressure: a page that was
-   compressed or swapped out is no longer resident, so the programs that hurt
-   most look the smallest. The footprint counts those pages too — it is what
-   Activity Monitor's "Memory" column shows — and it costs `top`. So `top` runs
-   only while somebody is looking at the panel, at most every 20 seconds, and
-   the answer everybody gets is the last one it produced (stale while
-   revalidate, the same rule as `claude agents --json` in server.mjs).
-
-   READ-ONLY. Nothing in here kills, signals or renices anything. */
 import { execFile } from 'node:child_process';
 
 export const GiB = 1024 ** 3;
@@ -30,14 +7,6 @@ const run = (cmd: string, args: string[], timeout = 30000) => new Promise<string
   execFile(cmd, args, { timeout, maxBuffer: 16 * 1024 * 1024 }, (err, stdout) => resolve(err ? null : String(stdout)));
 });
 
-// ---------------------------------------------------------------------------
-// SYSTEM — the split Activity Monitor draws at the bottom of its Memory tab.
-//   used  = app + wired + compressed   (what cannot be dropped without cost)
-//   cache = file-backed + purgeable    (what macOS drops for free)
-// `squeezed` is how much the compressor is HOLDING, `compressed` what it
-// OCCUPIES; the ratio of the two is why a machine can carry more demand than
-// it has RAM at all.
-// ---------------------------------------------------------------------------
 interface SystemMemory {
   at: number; total: number; app: number; wired: number; compressed: number; cached: number; used: number;
   squeezed: number; free: number; swapTotal: number; swapUsed: number; pressure: number;
@@ -68,17 +37,13 @@ export async function systemMemory(maxAgeMs = 5000): Promise<SystemMemory | null
     squeezed: pg('Pages stored in compressor'),
     free: Math.max(0, total - used - cached),
     swapTotal: swapOf('total'), swapUsed: swapOf('used'),
-    // 1 normal · 2 warn · 4 critical — the kernel's own verdict, not a threshold of ours
+
     pressure: Number(pressure) || 0,
   };
   sysCache = { at: Date.now(), data };
   return data;
 }
 
-// ---------------------------------------------------------------------------
-// PROCESS TABLE — cheap enough for the auto-stop tick, which needs it for one
-// thing: who has an agent open in a terminal right now (`claude attach <id>`).
-// ---------------------------------------------------------------------------
 interface ProcessEntry { pid: number; ppid: number; user: string; rss: number; cmd: string }
 let psCache: { at: number; list: ProcessEntry[] | null; inflight: Promise<void> | null } = { at: 0, list: null, inflight: null };
 export async function processTable(maxAgeMs = 10000): Promise<ProcessEntry[]> {
@@ -97,13 +62,9 @@ export async function processTable(maxAgeMs = 10000): Promise<ProcessEntry[]> {
   return psCache.list || [];
 }
 
-/** The executable's own name. Paths with spaces (Google Chrome.app) come out
- *  wrong here, which is fine: nothing below identifies a browser by it. */
 const exe = (cmd: string) => (cmd.split(' ')[0] || '').split('/').pop() ?? '';
 const isClaude = (p: ProcessEntry) => exe(p.cmd) === 'claude';
 
-/** Agents someone is looking at in a terminal — the fleet's own panes AND a
- *  real terminal. Stopping one of those would pull it out from under a human. */
 export function attachedIds(table: ProcessEntry[]): Set<string> {
   const out = new Set<string>();
   for (const p of table) {
@@ -114,13 +75,6 @@ export function attachedIds(table: ProcessEntry[]): Set<string> {
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// GROUPS — decided by ANCESTRY, not by name. A tsx process is an agent's test
-// when an agent started it and a forgotten dev server when nobody did; a Chrome
-// is your browser unless a node script launched it for a screenshot.
-// Order is the order of the bar, left to right: the part the fleet controls
-// first, macOS last.
-// ---------------------------------------------------------------------------
 type GroupId = 'agents' | 'tools' | 'chrome' | 'cursor' | 'other' | 'system';
 export const GROUPS: { id: GroupId; label: string }[] = [
   { id: 'agents', label: 'Claude agents' },
@@ -141,7 +95,7 @@ function classify(p: ProcessEntry, byPid: Map<number, ProcessEntry>, selfPid: nu
   for (let hop = 0; cur && hop < 64; hop++) {
     if (hop > 0 && isClaude(cur)) return 'tools';
     if (isChrome(cur)) {
-      // a Chrome whose parent chain holds node or claude is somebody's puppeteer
+
       for (let up = byPid.get(cur.ppid), h = 0; up && h < 64; up = byPid.get(up.ppid), h++) {
         if (isClaude(up) || isDevTool(up)) return 'tools';
         if (up.pid <= 1) break;
@@ -159,7 +113,6 @@ function classify(p: ProcessEntry, byPid: Map<number, ProcessEntry>, selfPid: nu
   return isSystem(p) ? 'system' : 'other';
 }
 
-/** A name a human recognises in a tooltip: the script, not `node`. */
 function prettyName(p: ProcessEntry, agentName: string | null | undefined) {
   if (agentName) return agentName;
   const c = p.cmd;
@@ -172,9 +125,7 @@ function prettyName(p: ProcessEntry, agentName: string | null | undefined) {
   }
   const helper = c.match(/Google Chrome Helper(?: \(([^)]+)\))?/);
   if (helper) return `Chrome ${helper[1] || 'helper'}`;
-  /* The LAST script outside node_modules: tsx starts node as
-     `node --require …/tsx/dist/preflight.cjs … app.test.ts`, and the
-     first match would name every test run in the fleet "preflight.cjs". */
+
   if (isDevTool(p)) {
     const scripts = c.split(/\s+/).filter((t) => /\.(m?ts|m?js|cjs|py)$/.test(t) && !t.includes('node_modules'));
     if (scripts.length) return scripts.at(-1)!.split('/').pop() ?? '';
@@ -190,13 +141,6 @@ interface GroupSample { id: GroupId; label: string; bytes: number; procs: number
 interface ProcessSample { at: number; ms: number; footprint: boolean; total: number; groups: GroupSample[]; agentBytes: Record<number, number> }
 let procCache: { at: number; ms: number; data: ProcessSample | null; inflight: Promise<void> | null } = { at: 0, ms: 0, data: null, inflight: null };
 
-/**
- * The last process sample, and a new one started if it is older than
- * `maxAgeMs`. Returns null until the very first `top` has come back — the
- * caller shows "measuring" rather than waiting 8 seconds on a request.
- * `agents` is `[{ pid, name }]` from `claude agents --json`: a sample is only
- * as fresh as the list it was attributed with, which is why it rides along.
- */
 export function processMemory({ agents = [], selfPid = 0, maxAgeMs = 20000 }: { agents?: AgentRef[]; selfPid?: number; maxAgeMs?: number } = {}) {
   const stale = !procCache.data || Date.now() - procCache.at > maxAgeMs;
   if (stale && !procCache.inflight) {
@@ -208,8 +152,6 @@ export function processMemory({ agents = [], selfPid = 0, maxAgeMs = 20000 }: { 
   return procCache.data ? { ...procCache.data, sampling: Boolean(procCache.inflight) } : null;
 }
 
-/** Bytes an agent held at the last sample, for the auto-stop log. Null when
- *  nobody has opened the panel lately — an old number would be a wrong one. */
 export function lastAgentBytes(pid: number, maxAgeMs = 10 * 60000): number | null {
   if (!procCache.data || Date.now() - procCache.at > maxAgeMs) return null;
   return procCache.data.agentBytes[pid] ?? null;
@@ -233,7 +175,7 @@ async function sampleProcesses(agents: AgentRef[], selfPid: number): Promise<Pro
       if (m) foot.set(+m[1], Number(m[2]) * UNIT[m[3]]);
     }
   }
-  // A process `top` did not list falls back to RSS: an undercount, never a zero.
+
   const bytesOf = (p: ProcessEntry) => foot.get(p.pid) ?? p.rss;
 
   const byPid = new Map<number, ProcessEntry>(table.map((p) => [p.pid, p]));
@@ -254,9 +196,6 @@ async function sampleProcesses(agents: AgentRef[], selfPid: number): Promise<Pro
     g.names.set(n, (g.names.get(n) || 0) + b);
   }
 
-  /* An agent is its `claude` process, the terminal host that owns it and
-     everything it started — MCP servers, shells, test runs, browsers. That is
-     exactly what `claude stop` gives back, so it is what the panel promises. */
   const agentBytes: Record<number, number> = {};
   for (const a of agents) {
     if (a.pid === null) continue;

@@ -16,18 +16,13 @@ import type { Routes } from '../types.ts';
 const ACTIONS = new Set(['stop', 'respawn', 'rm']);
 
 export const agentsRoutes: Routes = {
-  // The sequence number goes with it: this is also how a browser that lost
-  // track of the delta feed gets back in step.
+
   '* /api/agents': async ({ res }) => sendJSON(res, 200, { seq: feedSeq, agents: await snapshot() }),
 
   '* /api/events': async ({ req, res, url }) => {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
     res.write(`event: ping\ndata: ${Date.now()}\n\n`);
-    // `seq: null`, never a number: a fresh connection has no base to apply a
-    // difference to, so its first message is always the whole list.
-    // `ws` is which workspace the window shows — it is how the workspace list
-    // knows which ones have a window open right now (a tab from before
-    // workspaces existed sends none and is the main one)
+
     const client = { res, seq: null, ws: String(url.searchParams.get('ws') || 'main').slice(0, 64) };
     sseClients.add(client);
     req.on('close', () => sseClients.delete(client));
@@ -37,12 +32,9 @@ export const agentsRoutes: Routes = {
   '* /api/transcript': async ({ res, url }) => {
     const sid = url.searchParams.get('session') || '';
     const file = await findTranscript(sid);
-    // 200, not 404: a just-started agent has no transcript for a second or
-    // two, and a red console error for a normal state is noise, not news.
+
     if (!file) return sendJSON(res, 200, { error: 'No transcript yet', sessionId: sid, events: [], offset: 0 });
 
-    // `from` turns this into a delta read: only what was appended since.
-    // That is what makes a live conversation cheap instead of a re-render.
     const fromRaw = url.searchParams.get('from');
     if (fromRaw != null) {
       const from = Math.max(0, Number(fromRaw) || 0);
@@ -81,8 +73,6 @@ export const agentsRoutes: Routes = {
     return sendJSON(res, 200, r);
   },
 
-  /* The page's Send button. The same send a reply from the phone uses: attach,
-     wait for the drawn prompt, paste, Enter. A stopped agent wakes on attach. */
   'POST /api/reply': async ({ req, res }) => {
     const b = await readBody(req, 4 * 1024 * 1024);
     const id = String(b.id || '');
@@ -109,8 +99,6 @@ export const agentsRoutes: Routes = {
       if (why) return sendJSON(res, 403, { error: why });
     }
 
-    /* Written before the spawn so a missing key fails HERE, with a sentence,
-       instead of becoming an agent that dies on its first request. */
     let settingsFile: string | null = null;
     if (runtime !== DEFAULT_RUNTIME) {
       try {
@@ -120,23 +108,15 @@ export const agentsRoutes: Routes = {
       }
     }
 
-    // argv array — a prompt can never become a command.
     const args = ['--bg'];
     if (b.name) args.push('--name', String(b.name));
-    /* On an overridden runtime the model rides in ANTHROPIC_MODEL instead, so
-       that the choice has one owner. Passing --model too would let the flag
-       and the env block disagree about what is running. */
+
     if (model && runtime === DEFAULT_RUNTIME) args.push('--model', model);
-    /* Always explicit: left out, a session inherits whatever effort Claude
-       Code last saved as the user default — a `/effort max` typed weeks ago
-       in some other pane would silently decide what every new agent costs. */
+
     args.push('--effort', String(b.effort || DEFAULT_EFFORT));
     if (b.agent) args.push('--agent', String(b.agent));
     if (b.permissionMode) args.push('--permission-mode', String(b.permissionMode));
-    /* A non-native runtime WITHOUT a settings file would be a Claude run
-       under a false name: the command would look normal, the agent would
-       run on the Anthropic API, and the only trace would be a model name in
-       the transcript that nobody checks. Better not to start at all. */
+
     if (runtime !== DEFAULT_RUNTIME && !settingsFile) {
       return sendJSON(res, 500, { error: `${runtime}: no settings file written — not started` });
     }
@@ -153,8 +133,7 @@ export const agentsRoutes: Routes = {
     const b = await readBody(req);
     if (!SHORT_ID.test(String(b.id || ''))) return sendJSON(res, 400, { error: 'invalid id' });
     const backTo = String(b.backTo || 'Google Chrome').replace(/["\\]/g, '');
-    // A wrapper that: attaches, and on detach brings your browser back and
-    // closes its own window. `open -a` needs no automation permission.
+
     const script = `${JSON.stringify(CLAUDE_BIN)} attach ${b.id}; open -a ${JSON.stringify(backTo)} >/dev/null 2>&1; osascript -e 'tell application "Terminal" to close (every window whose name contains "flotilla")' >/dev/null 2>&1 &`;
     const osa = [
       '-e', 'tell application "Terminal"',

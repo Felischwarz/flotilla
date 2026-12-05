@@ -17,7 +17,7 @@ interface Props {
 export function AgentList({ groups, count, selected, query, onQuery, onSelect }: Props) {
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Search earns its place only once the list is longer than a glance. */}
+
       {(count > SEARCH_FROM || query) && (
         <div className="border-b p-3">
           <Input value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search" aria-label="Search agents" />

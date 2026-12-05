@@ -23,9 +23,6 @@ export const systemRoutes: Routes = {
     return;
   },
 
-  /* PUSH. The config lives on the server for the same reason `pinned` does:
-     it is not a property of a browser. The notification has to go out while
-     every window is closed — that is the entire point of it. */
   'GET /api/push': async ({ res }) => sendJSON(res, 200, await pushState()),
 
   'POST /api/push': async ({ req, res }) => {
@@ -47,10 +44,6 @@ export const systemRoutes: Routes = {
     return sendJSON(res, 200, usageReport(idx));
   },
 
-  /* RAM. The strip in the top bar asks without `procs` every few seconds and
-     costs ~20 ms. The panel asks WITH it, which starts a `top` in the
-     background (~8 s on a loaded machine) and answers with the previous one —
-     `procs: null` only until the very first sample is in. */
   '* /api/memory': async ({ res, url }) => {
     const sys = await systemMemory();
     if (!url.searchParams.get('procs')) return sendJSON(res, 200, { sys });

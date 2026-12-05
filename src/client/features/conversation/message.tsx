@@ -8,10 +8,9 @@ export const textOf = (event: TranscriptEvent) => event.blocks.flatMap((b) => (b
 const toolBlocks = (event: TranscriptEvent) => event.blocks.flatMap((b) => (b.t === 'tool_use' ? [b] : []));
 const questionsOf = (event: TranscriptEvent) => toolBlocks(event).flatMap((b) => b.ask || []);
 const planOf = (event: TranscriptEvent) => toolBlocks(event).map((b) => b.plan).find(Boolean) || '';
-/** Worth showing: it says something, asks something, or proposes a plan. Bare tool calls are not. */
+
 export const hasWords = (event: TranscriptEvent) => textOf(event) !== '' || questionsOf(event).length > 0 || planOf(event) !== '';
 
-/** One turn: your prompt as a bubble, Claude's answer as plain text. */
 export const Message = memo(function Message({ event }: { event: TranscriptEvent }) {
   const mine = event.role === 'user';
   const text = textOf(event);

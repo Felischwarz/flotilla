@@ -3,7 +3,6 @@ import type { TranscriptEvent } from '@/lib/api';
 import { hasWords, Message } from './message';
 import { useTranscript } from './use-transcript';
 
-/** Words only: your prompts and Claude's answers. Tool calls, their results, thinking and subagent turns are left out. */
 const isShown = (event: TranscriptEvent) =>
   !event.sidechain
   && (event.role === 'assistant' || (event.role === 'user' && event.prompt === true))
@@ -15,7 +14,6 @@ export function Conversation({ sessionId }: { sessionId: string | null }) {
   const atEnd = useRef(true);
   const shown = events.filter(isShown);
 
-  // Open at the latest message and follow new ones, unless you scrolled up to read.
   useEffect(() => { atEnd.current = true; }, [sessionId]);
   useEffect(() => { if (atEnd.current) pane.current?.scrollTo({ top: pane.current.scrollHeight }); }, [shown.length, sessionId]);
   const onScroll = () => {

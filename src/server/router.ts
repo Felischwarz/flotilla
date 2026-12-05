@@ -15,8 +15,7 @@ export async function handleRequest(req: IncomingMessage, res: ServerResponse) {
     return res.end('forbidden: flotilla only answers its own page\n');
   }
   const url = new URL(req.url || '/', `http://${HOST}:${PORT}`);
-  /* A route that names no method answers every method, exactly as the one
-     long if-chain this table replaced did. */
+
   const route = ROUTES[`${req.method} ${url.pathname}`] || ROUTES[`* ${url.pathname}`];
   try {
     if (route) return await route({ req, res, url });

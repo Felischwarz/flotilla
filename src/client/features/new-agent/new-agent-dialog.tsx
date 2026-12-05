@@ -9,7 +9,6 @@ import { useNewAgent } from './use-new-agent';
 
 interface Props { open: boolean; onOpenChange: (open: boolean) => void; onStarted: () => void }
 
-/** What it should do, and where. Name, model and effort take Claude Code's defaults. */
 export function NewAgentDialog({ open, onOpenChange, onStarted }: Props) {
   const agent = useNewAgent(open, onStarted);
 

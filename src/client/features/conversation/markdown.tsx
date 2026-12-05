@@ -5,7 +5,6 @@ import { ExternalLink } from './external-link';
 const plugins = [remarkGfm];
 const components: Components = { a: ExternalLink };
 
-/** A message's markdown, as React elements. Links open in a new tab. */
 export function Markdown({ children }: { children: string }) {
   return (
     <div className="prose-flotilla">

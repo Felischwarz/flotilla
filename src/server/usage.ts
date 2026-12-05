@@ -6,19 +6,12 @@ import { readJson, writeJsonAtomic } from './store.ts';
 
 const USAGE_FILE = path.join(DATA_DIR, 'usage-index.json');
 
-// ---------------------------------------------------------------------------
-// Usage. There is no `claude usage` command and no local quota file, so the
-// subscription's real weekly limit is simply not knowable from this machine.
-// What IS knowable is exact: every assistant message in every transcript
-// carries its own token usage. Measured: a full scan of 1.4 GB / 1380 files
-// takes 2.5s, and after that only appended bytes are read.
-// ---------------------------------------------------------------------------
 interface DayUsage { out: number; in: number; cacheRead: number; cacheWrite: number; msgs: number }
 interface UsageIndex { files: Record<string, { offset: number }>; days: Record<string, DayUsage>; builtAt?: number }
 interface UsageFields { output_tokens?: number; input_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number }
 interface TranscriptLine { timestamp?: string; message?: { usage?: UsageFields } }
 
-let usageIdx: UsageIndex | null = null;      // { files: {path: {offset, days}}, builtAt }
+let usageIdx: UsageIndex | null = null;
 let usageBusy = false;
 
 function addDay(days: Record<string, DayUsage>, d: string, u: UsageFields) {
@@ -57,7 +50,7 @@ export async function refreshUsage(): Promise<UsageIndex | null> {
         const p = path.join(PROJECTS_DIR, dir.name, name);
         let st; try { st = await fsp.stat(p); } catch { continue; }
         const rec = usageIdx.files[p];
-        // A file that shrank was replaced; anything else only ever grows.
+
         if (rec && st.size >= rec.offset) {
           if (st.size === rec.offset) continue;
           const { text, offset } = await readFrom(p, rec.offset);
@@ -74,13 +67,6 @@ export async function refreshUsage(): Promise<UsageIndex | null> {
   } finally { usageBusy = false; }
 }
 
-/**
- * Anthropic's real limits are not readable from this machine — there is no
- * `claude usage` command and no quota file, both checked. So instead of faking
- * a percentage of a limit nobody can see, this compares you against YOURSELF:
- * how far into the week you are versus how much of a typical week you have
- * already spent. That is a question the data can actually answer.
- */
 export function usageReport(idx: UsageIndex | null) {
   const days: Record<string, DayUsage> = idx?.days || {};
   const key = (d: Date) => d.toISOString().slice(0, 10);
@@ -95,15 +81,12 @@ export function usageReport(idx: UsageIndex | null) {
     list.push({ day: k, ...(days[k] || { out: 0, in: 0, cacheRead: 0, cacheWrite: 0, msgs: 0 }) });
   }
 
-  // week = Monday 00:00 UTC to now
   const dow = (now.getUTCDay() + 6) % 7;
   const weekStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - dow));
   let weekToDate = 0;
   for (const d = new Date(weekStart); d <= now; d.setUTCDate(d.getUTCDate() + 1)) weekToDate += out(key(d));
   const weekElapsed = Math.max(0, Math.min(1, (now.getTime() - weekStart.getTime()) / (7 * 86400000)));
 
-  // a "typical day" from the past 28 days, ignoring days you did not work and
-  // ignoring today (which is still running)
   const past = list.slice(0, -1).filter((d) => d.out > 0);
   const avgDay = past.length ? Math.round(past.reduce((s, d) => s + d.out, 0) / past.length) : 0;
   const typicalWeek = avgDay * 7;

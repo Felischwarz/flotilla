@@ -1,7 +1,6 @@
 import { keyOf, type AgentGroup as Group } from './agents';
 import { AgentRow } from './agent-row';
 
-/** One heading and the agents under it. */
 export function AgentGroup({ group, selected, onSelect }: { group: Group; selected: string | null; onSelect: (key: string) => void }) {
   return (
     <section aria-label={group.label}>

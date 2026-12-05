@@ -5,10 +5,6 @@ import { execFile } from 'node:child_process';
 import { HOME } from './config.ts';
 import type { CommandResult } from '../shared/types.ts';
 
-// ---------------------------------------------------------------------------
-// Locate the real `claude` binary once, so every action runs the same one the
-// user runs. Guessing a path here would be the first way to drift.
-// ---------------------------------------------------------------------------
 export let CLAUDE_BIN: string | null = null;
 async function resolveClaude(): Promise<string | null> {
   const candidates = [
@@ -27,7 +23,6 @@ async function resolveClaude(): Promise<string | null> {
   });
 }
 
-/** Called once at boot; every action after that runs this binary. */
 export async function locateClaude() {
   CLAUDE_BIN = await resolveClaude();
   return CLAUDE_BIN;

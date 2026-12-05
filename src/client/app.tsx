@@ -10,7 +10,6 @@ import { NewAgentDialog } from '@/features/new-agent/new-agent-dialog';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 
-/** List on the left, one agent on the right. On a narrow window, one or the other. */
 export function App() {
   const { agents, connected, reload } = useAgents();
   const [query, setQuery] = useState('');
@@ -22,8 +21,6 @@ export function App() {
   const listed = useMemo(() => groups.flatMap((group) => group.agents), [groups]);
   const { current, selected, select } = useSelection(ordered, listed, wide);
 
-  /* After answering an agent that wanted you, move on to the next one that does:
-     answer, next, answer, next. A reply to any other agent leaves you where you are. */
   const advance = () => {
     const next = current && isUrgent(current) && nextUrgent(ordered, current);
     if (next) select(keyOf(next));
