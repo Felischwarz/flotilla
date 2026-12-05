@@ -6,8 +6,8 @@ One browser tab instead of a dozen terminals.
 ```bash
 git clone https://github.com/Felischwarz/flotilla.git
 cd flotilla
-npm install
-npm start          # → http://127.0.0.1:4823
+bun install
+bun start          # builds the page, then → http://127.0.0.1:4823
 ```
 
 Localhost only. No login, no cloud service, nothing exposed to the network.
@@ -57,7 +57,9 @@ Localhost only. No login, no cloud service, nothing exposed to the network.
 
 - **macOS.** The RAM panel, notifications and the "open in Terminal" action use
   macOS tools (`vm_stat`, `sysctl`, `osascript`, Terminal.app).
-- **Node.js 20 or newer.**
+- **Node.js 22.18 or newer** (the server is TypeScript and runs on Node's
+  built-in type stripping, with no compile step) and **[Bun](https://bun.sh)**,
+  which installs the dependencies and bundles the page.
 - **Claude Code** with background agents (`claude --bg`, `claude agents`).
   flotilla looks for the binary in `~/.local/bin`, `/opt/homebrew/bin` and
   `/usr/local/bin`; set `CLAUDE_BIN` if yours lives elsewhere.
@@ -185,25 +187,33 @@ another port **with its own data directory** (two servers sharing one would
 overwrite each other's state and answer the same phone reply twice):
 
 ```bash
-FLOTILLA_PORT=4830 FLOTILLA_DATA_DIR=/tmp/flotilla-dev npm start
+FLOTILLA_PORT=4830 FLOTILLA_DATA_DIR=/tmp/flotilla-dev bun start
 ```
 
 ## Development
 
 ```bash
-npm test           # runtime registry and budget checks
+bun run typecheck  # strict TypeScript, server and page
+bun run test       # runtime registry and budget checks
+bun run build      # bundle the page into dist/public
 ```
 
-The frontend is plain JavaScript without a build step (`public/`), the server is
-a single Node process (`server.mjs`) with a few modules next to it.
-`public/vendor/` contains unmodified copies of xterm.js and its fit addon (MIT,
-see `public/vendor/LICENSE-xterm.txt`).
+Everything is TypeScript, one module per concern:
+
+| Folder | What lives there |
+|---|---|
+| `src/server/` | the Node process. `main.ts` boots it; `routes/` holds the HTTP API as a route table; the rest is one file per subject (`agents.ts`, `transcript.ts`, `usage.ts`, `pty.ts`, …) |
+| `src/client/` | the page. `main.ts` wires it up; `list.ts`, `panes.ts`, `terminal.ts` and friends each own one part of the screen |
+| `src/shared/types.ts` | the shapes that cross the wire, imported by both sides |
+
+The server runs straight from source. The page is bundled by `bun build` into
+`dist/public`, which is what the server serves; `bun start` does that first.
 
 ### Known pitfalls
 
-- npm unpacks node-pty's `spawn-helper` without its executable bit, and every
+- node-pty's `spawn-helper` is unpacked without its executable bit, and every
   terminal then fails with `posix_spawnp failed`. The `postinstall` script in
-  `package.json` fixes that after every `npm install`.
+  `package.json` fixes that after every `bun install`.
 - **A script that types into the live UI writes real data.** Drafts are saved
   on every keystroke, so test text ends up in `drafts.json` and shows up in
   real panes after the next reload. Point automated UI tests at a second
