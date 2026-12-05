@@ -14,10 +14,10 @@ export function AgentHeader({ agent, actions, onOpenTerminal, onBack }: Props) {
     <header className="flex items-center gap-3 border-b px-6 py-3">
       {onBack && <Button variant="ghost" size="sm" onClick={onBack}>Back</Button>}
       <h1 className="min-w-0 truncate text-base font-semibold">{titleOf(agent)}</h1>
-      <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><StateIcon lane={lane} />{laneLabel(lane)}</span>
+      <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><StateIcon lane={lane} decorative />{laneLabel(lane)}</span>
       <span className="flex-1" />
-      {lane === 'working' && <Button variant="outline" size="sm" disabled={actions.busy} onClick={actions.stop}>Stop</Button>}
-      {(lane === 'failed' || lane === 'stopped') && <Button variant="outline" size="sm" disabled={actions.busy} onClick={actions.restart}>Restart</Button>}
+      {agent.id && lane === 'working' && <Button variant="outline" size="sm" disabled={actions.busy} onClick={actions.stop}>Stop</Button>}
+      {agent.id && (lane === 'failed' || lane === 'stopped') && <Button variant="outline" size="sm" disabled={actions.busy} onClick={actions.restart}>Restart</Button>}
       <AgentMenu agent={agent} actions={actions} onOpenTerminal={onOpenTerminal} />
     </header>
   );

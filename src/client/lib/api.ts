@@ -6,8 +6,9 @@ async function send<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(path, body === undefined ? { cache: 'no-store' } : {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
-  const data = await r.json() as T & { error?: string };
-  if (!r.ok) throw new Error(data.error || `${path} answered ${r.status}`);
+  // A proxy or a dying server answers in something other than JSON; that is still just a failed call.
+  const data = await r.json().catch(() => null) as (T & { error?: string }) | null;
+  if (!r.ok || data === null) throw new Error(data?.error || `${path} answered ${r.status}`);
   return data;
 }
 

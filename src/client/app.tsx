@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { AppMenu } from '@/features/app-menu/app-menu';
 import { AgentList } from '@/features/agents/agent-list';
 import { AgentView } from '@/features/agents/agent-view';
-import { groupAgents, keyOf, nextUrgent } from '@/features/agents/agents';
+import { groupAgents, isUrgent, keyOf, nextUrgent } from '@/features/agents/agents';
 import { FleetCounts } from '@/features/agents/fleet-counts';
 import { useAgents } from '@/features/agents/use-agents';
 import { useSelection } from '@/features/agents/use-selection';
@@ -24,9 +24,10 @@ export function App() {
   const listed = useMemo(() => groups.flatMap((group) => group.agents), [groups]);
   const { current, selected, select } = useSelection(ordered, listed, wide);
 
-  /* After a reply, move on to the next agent that wants you: answer, next, answer, next. */
+  /* After answering an agent that wanted you, move on to the next one that does:
+     answer, next, answer, next. A reply to any other agent leaves you where you are. */
   const advance = () => {
-    const next = current && nextUrgent(ordered, current);
+    const next = current && isUrgent(current) && nextUrgent(ordered, current);
     if (next) select(keyOf(next));
   };
 

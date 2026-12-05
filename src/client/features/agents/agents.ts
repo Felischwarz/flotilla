@@ -10,6 +10,7 @@ export const LANES: { id: Lane; label: string }[] = [
   { id: 'stopped', label: 'Stopped' },
 ];
 const URGENT: Lane[] = ['needs', 'failed'];
+export const isUrgent = (a: Agent) => URGENT.includes(laneOf(a));
 
 export const keyOf = (a: Agent) => a.id || 'sess:' + a.sessionId;
 export const laneOf = (a: Agent): Lane => a.lane || 'idle';
@@ -20,7 +21,7 @@ export const lastMoved = (a: Agent) => a.laneAt || a.lastPromptAt || Date.parse(
 export const summaryOf = (a: Agent) => a.waitingFor || a.activity?.said || a.detail || a.intent || (a.cwd || '').split('/').filter(Boolean).pop() || '';
 
 function matches(a: Agent, query: string) {
-  const hay = [a.name, a.id, a.cwd, a.intent, a.detail].filter(Boolean).join(' ').toLowerCase();
+  const hay = [a.name, a.id, a.cwd, a.intent, a.detail, a.waitingFor, a.activity?.said].filter(Boolean).join(' ').toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
 }
 

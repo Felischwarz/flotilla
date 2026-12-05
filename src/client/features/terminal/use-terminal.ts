@@ -39,6 +39,9 @@ export function useTerminal(id: string) {
       else if (control.t === 'fatal') term.write(`\r\n${control.msg || 'The terminal could not start.'}\r\n`);
       else if (control.t === 'exit') term.write('\r\n— detached. The session keeps running. —\r\n');
     };
+    // A resize that happened while the socket was still connecting was dropped: say the size again.
+    socket.onopen = () => sendIfOpen(`\x00resize:${term.cols},${term.rows}`);
+    socket.onerror = () => term.write('\r\nThe connection to flotilla failed.\r\n');
     const typed = term.onData(sendIfOpen);
     const resized = new ResizeObserver(() => { fit.fit(); sendIfOpen(`\x00resize:${term.cols},${term.rows}`); });
     resized.observe(el);

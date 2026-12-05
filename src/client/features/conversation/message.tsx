@@ -26,7 +26,7 @@ export const Message = memo(function Message({ event }: { event: TranscriptEvent
           <ul className="mt-1 list-disc pl-5 text-muted-foreground">{q.options.map((o) => <li key={o.label}><span className="text-foreground">{o.label}</span>{o.desc && ` — ${o.desc}`}</li>)}</ul>
         </div>
       ))}
-      {tools.length > 0 && <p className="mt-1.5 font-mono text-xs text-muted-foreground">{tools.join(' · ')}</p>}
+      {tools.length > 0 && <p className="mt-1.5 font-mono text-xs text-muted-foreground">Used {tools.join(', ')}</p>}
     </article>
   );
 });
