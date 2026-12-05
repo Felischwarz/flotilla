@@ -22,7 +22,7 @@ export function AgentMenu({ agent, actions, onOpenTerminal }: { agent: Agent; ac
         <DropdownMenuItem disabled={!agent.id || actions.busy} onSelect={actions.restart}>Restart</DropdownMenuItem>
         <DropdownMenuItem disabled={!agent.id || !agent.alive || actions.busy} onSelect={actions.stop}>Stop</DropdownMenuItem>
 
-        <DropdownMenuItem disabled={agent.alive || actions.busy} onSelect={confirmArchive}>{agent.alive ? 'Archive (stop it first)' : 'Archive…'}</DropdownMenuItem>
+        <DropdownMenuItem disabled={agent.alive || actions.busy} onSelect={confirmArchive}>{agent.alive ? 'Archive (stop first)' : 'Archive…'}</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={!agent.id || actions.busy} onSelect={confirmDelete}>Delete…</DropdownMenuItem>
       </DropdownMenuContent>

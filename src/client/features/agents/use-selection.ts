@@ -15,7 +15,7 @@ export function useSelection(ordered: Agent[], listed: Agent[], wide: boolean) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || isElsewhere(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const step = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0;
+      const step = e.key === 'j' ? 1 : e.key === 'k' ? -1 : 0;
       if (!step || !listed.length) return;
       e.preventDefault();
       const at = listed.findIndex((a) => keyOf(a) === selected);

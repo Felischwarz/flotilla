@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -8,6 +8,12 @@ export function Composer({ placeholder, disabled, busy, error, onSend }: Props) 
   const [text, setText] = useState('');
   const [sent, setSent] = useState(false);
   const body = text.trim();
+
+  useEffect(() => {
+    if (!sent) return;
+    const timer = setTimeout(() => setSent(false), 4000);
+    return () => clearTimeout(timer);
+  }, [sent]);
 
   const send = async () => {
     if (!body || busy || disabled) return;
@@ -30,7 +36,7 @@ export function Composer({ placeholder, disabled, busy, error, onSend }: Props) 
         <Button onClick={send} disabled={busy || !body || disabled}>{busy ? 'Sending…' : 'Send'}</Button>
       </div>
       {error && <p className="text-xs font-medium" role="alert">{error}</p>}
-      {sent && !error && <p className="text-xs text-muted-foreground" role="status">Sent. It shows above once the agent has read it.</p>}
+      {sent && !error && <p className="text-xs text-muted-foreground" role="status">Sent.</p>}
     </>
   );
 }

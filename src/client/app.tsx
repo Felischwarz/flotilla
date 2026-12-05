@@ -40,7 +40,7 @@ export function App() {
           <AgentList groups={groups} loaded={loaded} count={ordered.length} selected={selected} query={query} onQuery={setQuery} onSelect={select} />
         </aside>
         {current && <AgentView key={keyOf(current)} agent={current} onReplied={advance} onChanged={reload} onBack={wide ? undefined : () => select(null)} />}
-        {!current && wide && <p className="grid flex-1 place-content-center text-sm text-muted-foreground">Choose an agent on the left, or start one with New agent.</p>}
+        {!current && wide && loaded && <p className="grid flex-1 place-content-center text-sm text-muted-foreground">Choose an agent on the left, or start one with New agent.</p>}
       </main>
       <NewAgentDialog open={creating} onOpenChange={setCreating} onStarted={reload} />
     </div>

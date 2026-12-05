@@ -44,7 +44,7 @@ export function useTerminal(id: string) {
     resized.observe(el);
     term.focus();
 
-    return () => { socket.onclose = null; resized.disconnect(); typed.dispose(); socket.close(); term.dispose(); };
+    return () => { socket.onclose = null; socket.onmessage = null; resized.disconnect(); typed.dispose(); socket.close(); term.dispose(); };
   }, [id, el]);
 
   return setEl;
