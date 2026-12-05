@@ -17,15 +17,11 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "skipLibCheck": true,
-    "paths": {
-      "@/*": [
-        "./src/client/*"
-      ]
-    }
+    "skipLibCheck": true
   },
   "include": [
     "src/server",
-    "src/shared"
+    "src/shared",
+    "src/client/**/*.test.ts"
   ]
 }

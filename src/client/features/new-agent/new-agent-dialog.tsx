@@ -1,13 +1,31 @@
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Field } from './field';
-import { FolderSuggestions } from './folder-suggestions';
 import { useNewAgent } from './use-new-agent';
 
-interface Props { open: boolean; onOpenChange: (open: boolean) => void; onStarted: () => void }
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onStarted: () => void;
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="grid gap-1.5 text-sm">
+      {label}
+      {children}
+    </label>
+  );
+}
 
 export function NewAgentDialog({ open, onOpenChange, onStarted }: Props) {
   const agent = useNewAgent(open, onStarted);
@@ -26,16 +44,41 @@ export function NewAgentDialog({ open, onOpenChange, onStarted }: Props) {
             <DialogDescription>It starts in the background and shows up in the list.</DialogDescription>
           </DialogHeader>
           <Field label="What should it do?">
-            <Textarea autoFocus required rows={5} value={agent.form.prompt} onChange={(e) => agent.set('prompt')(e.target.value)} className="max-h-72" />
+            <Textarea
+              autoFocus
+              required
+              rows={5}
+              value={agent.form.prompt}
+              onChange={(e) => agent.set('prompt')(e.target.value)}
+              className="max-h-72"
+            />
           </Field>
           <Field label="Folder">
-            <Input required list="folders" value={agent.form.cwd} onChange={(e) => agent.set('cwd')(e.target.value)} className="font-mono text-xs" />
-            <FolderSuggestions id="folders" folders={agent.folders} />
+            <Input
+              required
+              list="folders"
+              value={agent.form.cwd}
+              onChange={(e) => agent.set('cwd')(e.target.value)}
+              className="font-mono text-xs"
+            />
+            <datalist id="folders">
+              {agent.folders.map((folder) => (
+                <option key={folder} value={folder} />
+              ))}
+            </datalist>
           </Field>
-          {agent.error && <p role="alert" className="text-sm">{agent.error}</p>}
+          {agent.error && (
+            <p role="alert" className="text-sm">
+              {agent.error}
+            </p>
+          )}
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={agent.busy || !agent.ready}>{agent.busy ? 'Starting…' : 'Start'}</Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={agent.busy || !agent.ready}>
+              {agent.busy ? 'Starting…' : 'Start'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

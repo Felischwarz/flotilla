@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, type Meta } from '@/lib/api';
-import { errorText } from '@/lib/format';
+import { api, errorText, type Meta } from '@/api/client';
 
 export function useNewAgent(open: boolean, onStarted: () => void) {
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -11,10 +10,13 @@ export function useNewAgent(open: boolean, onStarted: () => void) {
   useEffect(() => {
     if (!open) return;
     setError('');
-    api.meta().then((m) => {
-      setMeta(m);
-      setForm((f) => (f.cwd ? f : { ...f, cwd: m.cwds[0] || m.home }));
-    }).catch((e) => setError(errorText(e)));
+    api
+      .meta()
+      .then((m) => {
+        setMeta(m);
+        setForm((f) => (f.cwd ? f : { ...f, cwd: m.cwds[0] || m.home }));
+      })
+      .catch((e) => setError(errorText(e)));
   }, [open]);
 
   const set = (field: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [field]: value }));
@@ -37,7 +39,11 @@ export function useNewAgent(open: boolean, onStarted: () => void) {
   };
 
   return {
-    form, set, busy, error, start,
+    form,
+    set,
+    busy,
+    error,
+    start,
     folders: meta?.cwds || [],
     ready: form.prompt.trim() !== '' && form.cwd.trim() !== '',
   };

@@ -23,6 +23,7 @@
     "../shared"
   ],
   "exclude": [
-    "**/*.test.ts"
+    "**/*.test.ts",
+    "../shared/**/*.test.ts"
   ]
 }

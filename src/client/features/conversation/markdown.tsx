@@ -1,6 +1,10 @@
+import type { ComponentProps } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ExternalLink } from './external-link';
+
+function ExternalLink(props: ComponentProps<'a'>) {
+  return <a {...props} target="_blank" rel="noopener noreferrer" />;
+}
 
 const plugins = [remarkGfm];
 const components: Components = { a: ExternalLink };

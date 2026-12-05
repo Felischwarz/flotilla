@@ -1,57 +1,57 @@
-import http from 'node:http';
 import path from 'node:path';
-import { startPush } from './push.ts';
-import { runtimeCatalogue, RUNTIMES, bedrockPrefixFor } from './runtimes.ts';
-import { HOST, PORT, JOBS_DIR, PROJECTS_DIR, DATA_DIR } from './config.ts';
-import { CLAUDE_BIN, locateClaude } from './claude.ts';
-import { readJson } from './store.ts';
-import { runtimeKeys } from './runtime-keys.ts';
-import { refreshBedrockBudget, startBudgetWatch, usd } from './bedrock-budget.ts';
-import { startAutoStop } from './auto-stop.ts';
-import { startStateBackups } from './ui-state.ts';
-import { startFeed } from './feed.ts';
-import { installExitHandlers } from './lifecycle.ts';
-import { handleRequest } from './router.ts';
-import { attachPty, routeReply } from './pty.ts';
+import { createApp } from './app.ts';
+import { loadConfig } from './infra/config.ts';
+import { readJson } from './infra/store.ts';
+import { usd } from './runtimes/bedrock-budget.ts';
+import { bedrockPrefixFor, runtimeCatalogue, RUNTIMES } from './runtimes/catalogue.ts';
 
-const banner = () => {
+const config = loadConfig();
+const app = createApp(config);
+
+function printBanner(): void {
   console.log('');
   console.log('  flotilla');
   console.log('  ────────────────────────────────────────────');
-  console.log(`  UI          http://${HOST}:${PORT}`);
-  console.log(`  claude      ${CLAUDE_BIN || 'NOT FOUND — actions disabled'}`);
-  console.log(`  reads       ${JOBS_DIR}`);
-  console.log(`              ${PROJECTS_DIR}`);
-  console.log(`  writes      ${DATA_DIR}  (drafts, usage index, read/archive state)`);
+  console.log(`  UI          http://${config.host}:${config.port}`);
+  console.log(`  claude      ${app.claude.bin || 'NOT FOUND — actions disabled'}`);
+  console.log(`  reads       ${config.jobsDir}`);
+  console.log(`              ${config.projectsDir}`);
+  console.log(`  writes      ${config.dataDir}  (read/archive state, runtime settings)`);
   console.log('              never ~/.claude — actions run as `claude …`');
   console.log('');
-};
+}
 
-async function runtimeBanner() {
-  for (const r of runtimeCatalogue(await runtimeKeys())) {
+async function printRuntimeBanner(): Promise<void> {
+  for (const r of runtimeCatalogue(await app.runtimes.runtimeKeys())) {
     let where = '';
     if (r.id === 'bedrock' && r.ready) {
-
-      const cfg = await readJson<{ region?: string; profilePrefix?: string } | null>(path.join(DATA_DIR, 'bedrock.json'), null);
-      const region = String(cfg?.region || '').trim() || RUNTIMES.bedrock.defaultRegion;
+      const cfg = await readJson<{ region?: string; profilePrefix?: string } | null>(
+        path.join(config.dataDir, 'bedrock.json'),
+        null,
+      );
+      const region = String(cfg?.region || '').trim() || RUNTIMES.bedrock.defaultRegion || 'us-east-1';
       where = ` (${region}, ${String(cfg?.profilePrefix || '').trim() || bedrockPrefixFor(region)}.anthropic.*)`;
     }
     console.log(`  runtime     ${r.label.padEnd(10)} ${r.ready ? 'ready' + where : r.reason}`);
   }
-  const b = await refreshBedrockBudget().catch(() => null);
-  if (b && b.limitUsd > 0) console.log(`  budget      Claude · AWS ${usd(b.spentUsd)} / ${usd(b.limitUsd)} (${b.pct.toFixed(1)} %)${b.exhausted ? ' — EXHAUSTED' : ''}`);
+  const b = await app.budget.refresh().catch(() => null);
+  if (b && b.limitUsd > 0) {
+    console.log(
+      `  budget      Claude · AWS ${usd(b.spentUsd)} / ${usd(b.limitUsd)} (${b.pct.toFixed(1)} %)${b.exhausted ? ' — EXHAUSTED' : ''}`,
+    );
+  }
   console.log('');
 }
 
-const server = http.createServer(handleRequest);
-attachPty(server);
-installExitHandlers();
-startStateBackups();
-startFeed();
-startAutoStop();
-startBudgetWatch();
+for (const sig of ['SIGTERM', 'SIGINT'] as const) {
+  process.on(sig, () => {
+    app.stopBackground();
+    process.exit(0);
+  });
+}
 
-runtimeBanner();
-
-startPush(DATA_DIR, routeReply);
-locateClaude().then(() => server.listen(PORT, HOST, banner));
+app.startBackground();
+void printRuntimeBanner();
+app.claude.locate().then(() => {
+  app.server.listen(config.port, config.host, printBanner);
+});
