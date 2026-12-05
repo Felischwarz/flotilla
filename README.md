@@ -193,21 +193,21 @@ FLOTILLA_PORT=4830 FLOTILLA_DATA_DIR=/tmp/flotilla-dev bun start
 ## Development
 
 ```bash
+bun run dev        # the page with hot reload, talking to a running flotilla
 bun run typecheck  # strict TypeScript, server and page
 bun run test       # runtime registry and budget checks
 bun run build      # bundle the page into dist/public
 ```
 
-Everything is TypeScript, one module per concern:
+Everything is TypeScript.
 
 | Folder | What lives there |
 |---|---|
 | `src/server/` | the Node process. `main.ts` boots it; `routes/` holds the HTTP API as a route table; the rest is one file per subject (`agents.ts`, `transcript.ts`, `usage.ts`, `pty.ts`, …) |
-| `src/client/` | the page. `main.ts` wires it up; `list.ts`, `panes.ts`, `terminal.ts` and friends each own one part of the screen |
+| `src/client/` | the page: React on [shadcn/ui](https://ui.shadcn.com), built by Vite. `features/` has one folder per part of the screen (`agents`, `conversation`, `terminal`, `new-agent`, `app-menu`), each with its components and the hooks that feed them; `components/ui/` is shadcn's; `lib/api.ts` is every call to the server |
 | `src/shared/types.ts` | the shapes that cross the wire, imported by both sides |
 
-The server runs straight from source. The page is bundled by `bun build` into
-`dist/public`, which is what the server serves; `bun start` does that first.
+The server runs straight from source. `bun start` builds the page first.
 
 ### Known pitfalls
 
