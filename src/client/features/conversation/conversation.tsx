@@ -3,7 +3,7 @@ import type { TranscriptEvent } from '@/lib/api';
 import { hasWords, Message } from './message';
 import { useTranscript } from './use-transcript';
 
-/** Words only: your prompts and Claude's answers. Tool results, thinking and subagent turns are left out. */
+/** Words only: your prompts and Claude's answers. Tool calls, their results, thinking and subagent turns are left out. */
 const isShown = (event: TranscriptEvent) =>
   !event.sidechain
   && (event.role === 'assistant' || (event.role === 'user' && event.prompt === true))

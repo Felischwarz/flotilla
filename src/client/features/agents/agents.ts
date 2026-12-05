@@ -1,21 +1,21 @@
 import type { Agent, Lane } from '../../../shared/types.ts';
 
-/** Most urgent first. This order is the page's one sort. */
-export const LANES: { id: Lane; label: string }[] = [
-  { id: 'needs', label: 'Needs you' },
-  { id: 'failed', label: 'Failed' },
-  { id: 'working', label: 'Working' },
-  { id: 'done', label: 'Done' },
-  { id: 'idle', label: 'Idle' },
-  { id: 'stopped', label: 'Stopped' },
+/** What the list shows: four groups, most urgent first. A failed agent needs
+ *  you as much as one that asked; idle and stopped are both "not doing anything". */
+const GROUPS: { id: string; label: string; lanes: Lane[] }[] = [
+  { id: 'needs', label: 'Needs you', lanes: ['needs', 'failed'] },
+  { id: 'working', label: 'Working', lanes: ['working'] },
+  { id: 'done', label: 'Done', lanes: ['done'] },
+  { id: 'idle', label: 'Idle', lanes: ['idle', 'stopped'] },
 ];
+const LABEL: Record<Lane, string> = { needs: 'Needs you', failed: 'Failed', working: 'Working', done: 'Done', idle: 'Idle', stopped: 'Stopped' };
 const URGENT: Lane[] = ['needs', 'failed'];
 export const isUrgent = (a: Agent) => URGENT.includes(laneOf(a));
 
 export const keyOf = (a: Agent) => a.id || 'sess:' + a.sessionId;
 export const laneOf = (a: Agent): Lane => a.lane || 'idle';
 export const titleOf = (a: Agent) => a.name || a.id || 'session';
-export const laneLabel = (lane: Lane) => LANES.find((l) => l.id === lane)?.label || lane;
+export const laneLabel = (lane: Lane) => LABEL[lane];
 export const lastMoved = (a: Agent) => a.laneAt || a.lastPromptAt || Date.parse(a.updatedAt || a.createdAt || '') || a.startedAt || 0;
 /** The one line under a name: what it wants, else what it last said, else what it is for. */
 export const summaryOf = (a: Agent) => a.waitingFor || a.activity?.said || a.detail || a.intent || (a.cwd || '').split('/').filter(Boolean).pop() || '';
@@ -25,13 +25,13 @@ function matches(a: Agent, query: string) {
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
 }
 
-export interface AgentGroup { id: Lane; label: string; agents: Agent[] }
+export interface AgentGroup { id: string; label: string; agents: Agent[] }
 
-/** Background agents that are not archived, grouped by state, newest first in each group. */
+/** Background agents that are not archived, in their groups, newest first in each. */
 export function groupAgents(agents: Agent[], query = ''): AgentGroup[] {
   const shown = agents.filter((a) => !a.archived && a.kind !== 'interactive' && matches(a, query));
-  return LANES
-    .map((lane) => ({ ...lane, agents: shown.filter((a) => laneOf(a) === lane.id).sort((x, y) => lastMoved(y) - lastMoved(x)) }))
+  return GROUPS
+    .map(({ id, label, lanes }) => ({ id, label, agents: shown.filter((a) => lanes.includes(laneOf(a))).sort((x, y) => lastMoved(y) - lastMoved(x)) }))
     .filter((group) => group.agents.length > 0);
 }
 

@@ -5,7 +5,7 @@ import { errorText } from '@/lib/format';
 /** The form behind "New agent": what the server offers, what you typed, and starting it. */
 export function useNewAgent(open: boolean, onStarted: () => void) {
   const [meta, setMeta] = useState<Meta | null>(null);
-  const [form, setForm] = useState({ prompt: '', cwd: '', name: '', model: '' });
+  const [form, setForm] = useState({ prompt: '', cwd: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -24,9 +24,9 @@ export function useNewAgent(open: boolean, onStarted: () => void) {
     setBusy(true);
     setError('');
     try {
-      const result = await api.start({ ...form, effort: meta?.defaultEffort || 'medium' });
+      const result = await api.start({ ...form, name: '', model: '', effort: meta?.defaultEffort || 'medium' });
       if (!result.ok) throw new Error(result.stderr || 'The agent did not start.');
-      setForm((f) => ({ ...f, prompt: '', name: '' }));
+      setForm((f) => ({ ...f, prompt: '' }));
       onStarted();
       return true;
     } catch (e) {
@@ -40,7 +40,6 @@ export function useNewAgent(open: boolean, onStarted: () => void) {
   return {
     form, set, busy, error, start,
     folders: meta?.cwds || [],
-    models: meta?.runtimes.find((r) => r.id === meta.defaultRuntime)?.models || [],
     ready: form.prompt.trim() !== '' && form.cwd.trim() !== '',
   };
 }

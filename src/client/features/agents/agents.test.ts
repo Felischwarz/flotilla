@@ -5,13 +5,13 @@ import { groupAgents, needsTerminal, nextUrgent } from './agents.ts';
 
 const agent = (id: string, over: Partial<Agent> = {}) => ({ id, sessionId: id, name: id, kind: 'background', lane: 'idle', ...over }) as Agent;
 
-test('groups come most urgent first and skip archived and interactive sessions', () => {
+test('groups come most urgent first, a failed agent counts as needing you, archived and interactive are skipped', () => {
   const groups = groupAgents([
-    agent('d', { lane: 'done' }), agent('n', { lane: 'needs' }), agent('w', { lane: 'working' }),
+    agent('d', { lane: 'done' }), agent('n', { lane: 'needs' }), agent('w', { lane: 'working' }), agent('f', { lane: 'failed' }),
     agent('gone', { lane: 'needs', archived: true }), agent('cli', { kind: 'interactive' }),
   ]);
   assert.deepEqual(groups.map((g) => g.id), ['needs', 'working', 'done']);
-  assert.deepEqual(groups[0].agents.map((a) => a.id), ['n']);
+  assert.deepEqual(groups[0].agents.map((a) => a.id).sort(), ['f', 'n']);
 });
 
 test('search needs every word, and a missing field never matches the word "null"', () => {

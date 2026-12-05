@@ -26,9 +26,7 @@ export function Composer({ placeholder, disabled, busy, error, onSend }: Props) 
           aria-label="Reply" autoFocus rows={2} disabled={disabled} className="max-h-60 min-h-16 resize-none" />
         <Button onClick={send} disabled={busy || !body || disabled}>{busy ? 'Sending…' : 'Send'}</Button>
       </div>
-      {error
-        ? <p className="text-xs font-medium" role="alert">{error}</p>
-        : <p className="text-xs text-muted-foreground">Enter sends. Shift+Enter adds a line.</p>}
+      {error && <p className="text-xs font-medium" role="alert">{error}</p>}
     </>
   );
 }

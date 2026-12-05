@@ -1,7 +1,6 @@
 import type { Agent } from '@/lib/api';
-import { ago } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { laneOf, lastMoved, summaryOf, titleOf } from './agents';
+import { laneOf, summaryOf, titleOf } from './agents';
 import { StateIcon } from './state-icon';
 
 export function AgentRow({ agent, selected, onSelect }: { agent: Agent; selected: boolean; onSelect: () => void }) {
@@ -17,10 +16,7 @@ export function AgentRow({ agent, selected, onSelect }: { agent: Agent; selected
     >
       <StateIcon lane={laneOf(agent)} />
       <span className={cn('truncate text-sm', agent.unread ? 'font-semibold' : 'text-foreground/90')}>{titleOf(agent)}</span>
-      <span className="flex items-center gap-2 text-xs tabular-nums text-muted-foreground">
-        {agent.unread && <span className="size-1.5 rounded-full bg-foreground" role="img" aria-label="unread" />}
-        {ago(lastMoved(agent))}
-      </span>
+      {agent.unread ? <span className="size-1.5 rounded-full bg-foreground" role="img" aria-label="unread" /> : <span />}
       <span className="col-start-2 col-end-4 truncate text-xs text-muted-foreground">{summaryOf(agent)}</span>
     </button>
   );
