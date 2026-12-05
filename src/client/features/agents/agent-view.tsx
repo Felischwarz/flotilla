@@ -10,7 +10,6 @@ import { WaitingBanner } from './waiting-banner';
 
 interface Props { agent: Agent; onReplied: () => void; onChanged: () => void; onBack?: () => void }
 
-/** One agent: who it is, what was said, and where you answer. */
 export function AgentView({ agent, onReplied, onChanged, onBack }: Props) {
   const actions = useAgentActions(agent, onChanged);
   const [terminalOpen, setTerminalOpen] = useState(false);
@@ -18,8 +17,7 @@ export function AgentView({ agent, onReplied, onChanged, onBack }: Props) {
   const terminalOnly = needsTerminal(agent);
   const placeholder = terminalOnly ? 'This one is answered in the terminal' : agent.id ? `Reply to ${titleOf(agent)}` : 'This session cannot be replied to from here';
 
-  // Opening an agent is reading it.
-  useEffect(() => { if (agent.unread) api.read(key).catch(() => {}); }, [key, agent.unread]);
+  useEffect(() => { if (agent.unread && !document.hidden) api.read(key).catch(() => {}); }, [key, agent.unread]);
 
   const reply = async (text: string) => {
     const sent = await actions.reply(text);

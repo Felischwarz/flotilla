@@ -29,7 +29,9 @@ test('the queue walks A, B, C and wraps, instead of bouncing between the first t
   assert.equal(nextUrgent([a], a), null);
 });
 
-test('a permission prompt is answered in the terminal, a question is not', () => {
+test('anything an agent is blocked on is answered in the terminal, except a stall, which wants a nudge', () => {
   assert.equal(needsTerminal(agent('p', { waitingFor: 'permission: Bash(rm -rf x)' })), true);
-  assert.equal(needsTerminal(agent('q', { waitingFor: 'question: which database?' })), false);
+  assert.equal(needsTerminal(agent('q', { waitingFor: 'question: which database?' })), true);
+  assert.equal(needsTerminal(agent('s', { waitingFor: 'stalled: a background result arrived but never woke it.' })), false);
+  assert.equal(needsTerminal(agent('n')), false);
 });
