@@ -39,7 +39,7 @@ export function readBody(req: IncomingMessage, limit = 1024 * 512) {
 }
 
 export async function serveStatic(res: ServerResponse, pathname: string) {
-  const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const rel = (pathname === '/' ? '/index.html' : pathname).replace(/^\/+/, '');
   const file = path.join(PUBLIC_DIR, rel);
   if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403).end('forbidden'); return; }
   try {
