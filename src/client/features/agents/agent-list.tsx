@@ -7,6 +7,7 @@ const SEARCH_FROM = 12;
 
 interface Props {
   groups: Group[];
+  loaded: boolean;
   count: number;
   selected: string | null;
   query: string;
@@ -14,7 +15,7 @@ interface Props {
   onSelect: (key: string) => void;
 }
 
-export function AgentList({ groups, count, selected, query, onQuery, onSelect }: Props) {
+export function AgentList({ groups, loaded, count, selected, query, onQuery, onSelect }: Props) {
   return (
     <div className="flex h-full min-h-0 flex-col">
 
@@ -25,7 +26,7 @@ export function AgentList({ groups, count, selected, query, onQuery, onSelect }:
       )}
       <ScrollArea className="min-h-0 flex-1">
         {groups.map((group) => <AgentGroup key={group.id} group={group} selected={selected} onSelect={onSelect} />)}
-        {groups.length === 0 && (
+        {loaded && groups.length === 0 && (
           <p className="p-6 text-sm text-muted-foreground">{query ? 'Nothing matches.' : 'No agents yet. Start one with New agent.'}</p>
         )}
       </ScrollArea>

@@ -8,7 +8,7 @@ import { Composer } from './composer';
 import { useAgentActions } from './use-agent-actions';
 import { WaitingBanner } from './waiting-banner';
 
-interface Props { agent: Agent; onReplied: () => void; onChanged: () => void; onBack?: () => void }
+interface Props { agent: Agent; onReplied: (agent: Agent) => void; onChanged: () => void; onBack?: () => void }
 
 export function AgentView({ agent, onReplied, onChanged, onBack }: Props) {
   const actions = useAgentActions(agent, onChanged);
@@ -21,7 +21,7 @@ export function AgentView({ agent, onReplied, onChanged, onBack }: Props) {
 
   const reply = async (text: string) => {
     const sent = await actions.reply(text);
-    if (sent) onReplied();
+    if (sent) onReplied(agent);
     return sent;
   };
 
@@ -32,7 +32,7 @@ export function AgentView({ agent, onReplied, onChanged, onBack }: Props) {
       <footer className="border-t px-6 py-4">
         <div className="mx-auto flex max-w-3xl flex-col gap-2">
           {agent.waitingFor && <WaitingBanner reason={agent.waitingFor} terminalOnly={terminalOnly} onOpenTerminal={() => setTerminalOpen(true)} />}
-          <Composer placeholder={placeholder} disabled={!agent.id || terminalOnly} busy={actions.busy} error={actions.error} onSend={reply} />
+          <Composer placeholder={placeholder} disabled={!agent.id || terminalOnly} busy={actions.sending} error={actions.error} onSend={reply} />
         </div>
       </footer>
       {terminalOpen && agent.id && <TerminalDialog id={agent.id} name={titleOf(agent)} onClose={() => setTerminalOpen(false)} />}

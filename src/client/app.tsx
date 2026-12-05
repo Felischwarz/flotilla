@@ -8,10 +8,11 @@ import { useAgents } from '@/features/agents/use-agents';
 import { useSelection } from '@/features/agents/use-selection';
 import { NewAgentDialog } from '@/features/new-agent/new-agent-dialog';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import type { Agent } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 export function App() {
-  const { agents, connected, reload } = useAgents();
+  const { agents, loaded, connected, reload } = useAgents();
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
   const wide = useMediaQuery('(min-width: 768px)');
@@ -21,9 +22,9 @@ export function App() {
   const listed = useMemo(() => groups.flatMap((group) => group.agents), [groups]);
   const { current, selected, select } = useSelection(ordered, listed, wide);
 
-  const advance = () => {
-    const next = current && isUrgent(current) && nextUrgent(ordered, current);
-    if (next) select(keyOf(next));
+  const advance = (from: Agent) => {
+    const next = isUrgent(from) && nextUrgent(ordered, from);
+    if (next) select((open) => (open === keyOf(from) ? keyOf(next) : open));
   };
 
   return (
@@ -36,7 +37,7 @@ export function App() {
       </header>
       <main className="flex min-h-0 flex-1">
         <aside className={cn('min-h-0 w-full border-r md:w-88 md:shrink-0', current && !wide && 'hidden')}>
-          <AgentList groups={groups} count={ordered.length} selected={selected} query={query} onQuery={setQuery} onSelect={select} />
+          <AgentList groups={groups} loaded={loaded} count={ordered.length} selected={selected} query={query} onQuery={setQuery} onSelect={select} />
         </aside>
         {current && <AgentView key={keyOf(current)} agent={current} onReplied={advance} onChanged={reload} onBack={wide ? undefined : () => select(null)} />}
         {!current && wide && <p className="grid flex-1 place-content-center text-sm text-muted-foreground">Choose an agent on the left, or start one with New agent.</p>}

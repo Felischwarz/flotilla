@@ -5,6 +5,7 @@ import { keyOf } from './agents';
 export function useAgents() {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [connected, setConnected] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const seq = useRef<number | null>(null);
 
   const reload = useCallback(async () => {
@@ -12,6 +13,7 @@ export function useAgents() {
       const d = await api.agents();
       seq.current = d.seq;
       setAgents(d.agents);
+      setLoaded(true);
     } catch { /* the stream reconnects and brings the list with it */ }
   }, []);
 
@@ -26,6 +28,7 @@ export function useAgents() {
       source.addEventListener('agents', (e) => {
         seq.current = Number(e.lastEventId) || null;
         setAgents(JSON.parse(e.data) as Agent[]);
+        setLoaded(true);
       });
       source.addEventListener('agents-delta', (e) => {
         const next = Number(e.lastEventId);
@@ -46,9 +49,10 @@ export function useAgents() {
       };
     };
 
+    void reload();
     connect();
     return () => { closed = true; clearTimeout(retry); source?.close(); };
   }, [reload]);
 
-  return { agents, connected, reload };
+  return { agents, loaded, connected, reload };
 }
