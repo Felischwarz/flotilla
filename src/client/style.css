@@ -1,3 +1,4 @@
+@import "@xterm/xterm/css/xterm.css";
 /* flotilla — black, with detail colour.
    Three signals, each on its own physical channel so they can never be read as
    one another:

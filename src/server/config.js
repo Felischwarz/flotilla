@@ -7,7 +7,7 @@ export const HOME = os.homedir();
 export const CLAUDE_DIR = path.join(HOME, '.claude');
 export const JOBS_DIR = path.join(CLAUDE_DIR, 'jobs');
 export const PROJECTS_DIR = path.join(CLAUDE_DIR, 'projects');
-export const PUBLIC_DIR = path.join(ROOT, 'public');
+export const PUBLIC_DIR = path.join(ROOT, 'dist', 'public');
 
 export const PORT = Number(process.env.FLOTILLA_PORT || 4823);
 export const HOST = '127.0.0.1'; // localhost only, never exposed
