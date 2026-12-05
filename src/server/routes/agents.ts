@@ -8,6 +8,7 @@ import { snapshot, agentsCache } from '../agents.ts';
 import { findTranscript, readFrom, parseTranscript, readTail } from '../transcript.ts';
 import { settingsFileFor, noteRuntime } from '../runtime-keys.ts';
 import { bedrockBlocked } from '../bedrock-budget.ts';
+import { routeReply } from '../pty.ts';
 import { sendJSON, readBody } from '../http.ts';
 import { feedSeq, sseClients } from '../feed.ts';
 import type { Routes } from '../types.ts';
@@ -78,6 +79,16 @@ export const agentsRoutes: Routes = {
     const r = await runClaude([sub, id]);
     agentsCache.at = 0;
     return sendJSON(res, 200, r);
+  },
+
+  /* The page's Send button. The same send a reply from the phone uses: attach,
+     wait for the drawn prompt, paste, Enter. A stopped agent wakes on attach. */
+  'POST /api/reply': async ({ req, res }) => {
+    const b = await readBody(req, 4 * 1024 * 1024);
+    const id = String(b.id || '');
+    if (!SHORT_ID.test(id)) return sendJSON(res, 400, { error: 'invalid id' });
+    const r = await routeReply(id, String(b.text || ''));
+    return sendJSON(res, r.ok ? 200 : 502, r);
   },
 
   'POST /api/dispatch': async ({ req, res }) => {
