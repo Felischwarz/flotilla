@@ -20,7 +20,7 @@ Localhost only. No login, no cloud service, nothing exposed to the network.
 ## What it does
 
 - **Every agent at a glance.** A sidebar lists all your background agents,
-  grouped into lanes: *Needs you*, *Failed*, *Working*, *Done*, *Ready*,
+  grouped by status: *Needs you*, *Failed*, *Working*, *Done*, *Ready*,
   *Stopped*.
   Unread marks work like email: an agent that finished or asked something
   since you last looked is bold until you open it.
