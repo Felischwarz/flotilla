@@ -22,11 +22,11 @@ const DEFAULTS: PushConfig = {
   enabled: false,
   server: 'https://ntfy.sh',
   topic: '',
-  token: '',                                    // ntfy access token (tk_…), optional
+  token: '',
   lanes: { done: true, failed: true, needs: true },
-  replies: false,                               // inbound: OFF until you say so
-  detail: false,                                // false = pointer only (see above)
-  quietMs: 20000,                               // per agent+lane, kills the double-fire
+  replies: false,
+  detail: false,
+  quietMs: 20000,
 };
 
 let FILE = '';

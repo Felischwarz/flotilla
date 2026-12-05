@@ -102,7 +102,7 @@ async function readJobStates(): Promise<JobRec[]> {
         inflight: Number(d.inFlight?.tasks) || 0,
 
         monitors: Number(d.inFlight?.drainableMonitors) || 0,
-        wakeAt: Number(d.inFlight?.wake?.at) || null,   // a ScheduleWakeup the agent set for itself
+        wakeAt: Number(d.inFlight?.wake?.at) || null,
         createdAt: d.createdAt ?? null,
         updatedAt: d.updatedAt ?? null,
         output: d.output ?? null,

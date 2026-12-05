@@ -25,10 +25,10 @@ export const PRICES: Record<string, Price> = {
 const WORST = PRICES['claude-fable-5-1'];
 
 export const BUDGET_DEFAULTS: Record<string, number> = {
-  limitUsd: 0,           // 0 = no budget configured: count, never block
-  alertStepPct: 10,      // notify at 10, 20, 30 … %
-  priceMultiplier: 1.1,  // regional inference profiles cost 10 % more on Bedrock
-  spentOffsetUsd: 0,     // spend that happened outside this machine's transcripts
+  limitUsd: 0,
+  alertStepPct: 10,
+  priceMultiplier: 1.1,
+  spentOffsetUsd: 0,
 };
 
 export function priceOf(model: string = ''): Price {

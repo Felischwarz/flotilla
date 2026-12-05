@@ -78,7 +78,7 @@ export function attachedIds(table: ProcessEntry[]): Set<string> {
 type GroupId = 'agents' | 'tools' | 'chrome' | 'cursor' | 'other' | 'system';
 export const GROUPS: { id: GroupId; label: string }[] = [
   { id: 'agents', label: 'Claude agents' },
-  { id: 'tools', label: 'Agent tools' },      // shells, tests, MCP servers, dev servers, test browsers
+  { id: 'tools', label: 'Agent tools' },
   { id: 'chrome', label: 'Chrome' },
   { id: 'cursor', label: 'Cursor' },
   { id: 'other', label: 'Other apps' },
@@ -219,7 +219,7 @@ async function sampleProcesses(agents: AgentRef[], selfPid: number): Promise<Pro
   return {
     at: Date.now(),
     ms: Date.now() - t0,
-    footprint: foot.size > 0,        // false = `top` failed and every number is RSS
+    footprint: foot.size > 0,
     total,
     groups: GROUPS.map(({ id }) => {
       const g = groups[id];

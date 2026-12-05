@@ -75,7 +75,7 @@ export const marksRoutes: Routes = {
     return sendJSON(res, 200, {
       prefs: st.prefs,
       workspaces: st.workspaces,
-      ws: ensureWs(st, wsName),      // the folder of the window that asked
+      ws: ensureWs(st, wsName),
       wsInfo: st.wsInfo,
       archived: Object.keys(st.archived).length,
       unread: Object.keys(st.unread).length,
