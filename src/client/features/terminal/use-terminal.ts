@@ -26,25 +26,25 @@ export function useTerminal(id: string) {
 
     const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
     const socket = new WebSocket(`${scheme}://${location.host}/pty?id=${encodeURIComponent(id)}&cols=${term.cols}&rows=${term.rows}`);
+    let ended = false;
     const sendIfOpen = (data: string) => { if (socket.readyState === WebSocket.OPEN) socket.send(data); };
 
     socket.onmessage = (e) => {
       const data = String(e.data);
       const control = controlOf(data);
-      if (!control) term.write(data);
-      else if (control.t === 'fatal') term.write(`\r\n${control.msg || 'The terminal could not start.'}\r\n`);
-      else if (control.t === 'exit') term.write('\r\n— detached. The session keeps running. —\r\n');
+      if (!control) { term.write(data); return; }
+      ended = true;
+      term.write(control.t === 'fatal' ? `\r\n${control.msg || 'The terminal could not start.'}\r\n` : '\r\n— detached. The session keeps running. —\r\n');
     };
 
     socket.onopen = () => sendIfOpen(`\x00resize:${term.cols},${term.rows}`);
-    socket.onclose = () => term.write('\r\nDisconnected.\r\n');
-    socket.onerror = () => term.write('\r\nThe connection to flotilla failed.\r\n');
+    socket.onclose = () => { if (!ended) term.write('\r\nDisconnected.\r\n'); };
     const typed = term.onData(sendIfOpen);
     const resized = new ResizeObserver(() => { fit.fit(); sendIfOpen(`\x00resize:${term.cols},${term.rows}`); });
     resized.observe(el);
     term.focus();
 
-    return () => { resized.disconnect(); typed.dispose(); socket.close(); term.dispose(); };
+    return () => { socket.onclose = null; resized.disconnect(); typed.dispose(); socket.close(); term.dispose(); };
   }, [id, el]);
 
   return setEl;

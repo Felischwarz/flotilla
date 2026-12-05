@@ -27,7 +27,7 @@ export function useTranscript(sessionId: string | null) {
         offset = page.offset || offset;
         const fresh = (page.events || []).filter(isNew);
         if (fresh.length) setEvents((old) => [...old, ...fresh]);
-      } catch { /* the next tick asks again */ }
+      } catch {}
       if (!live) return;
       setLoading(false);
       timer = setTimeout(tail, document.hidden ? 8000 : 2000);

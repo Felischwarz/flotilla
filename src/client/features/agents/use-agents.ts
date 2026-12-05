@@ -14,7 +14,7 @@ export function useAgents() {
       seq.current = d.seq;
       setAgents(d.agents);
       setLoaded(true);
-    } catch { /* the stream reconnects and brings the list with it */ }
+    } catch {}
   }, []);
 
   useEffect(() => {

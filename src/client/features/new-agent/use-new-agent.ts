@@ -23,7 +23,7 @@ export function useNewAgent(open: boolean, onStarted: () => void) {
     setBusy(true);
     setError('');
     try {
-      const result = await api.start({ ...form, name: '', model: '', effort: meta?.defaultEffort || 'medium' });
+      const result = await api.start({ ...form, effort: meta?.defaultEffort || 'medium' });
       if (!result.ok) throw new Error(result.stderr || 'The agent did not start.');
       setForm((f) => ({ ...f, prompt: '' }));
       onStarted();

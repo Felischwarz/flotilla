@@ -13,7 +13,7 @@ async function send<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export interface TranscriptPage { events: TranscriptEvent[]; offset: number }
-export interface NewAgent { prompt: string; cwd: string; name: string; model: string; effort: string }
+export interface NewAgent { prompt: string; cwd: string; effort: string }
 
 export const api = {
   agents: () => send<{ seq: number; agents: Agent[] }>('/api/agents'),
