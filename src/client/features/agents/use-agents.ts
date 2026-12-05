@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type Agent } from '@/lib/api';
-import { keyOf } from './agents';
+import { agentKey } from './agent-helpers';
 
 export function useAgents() {
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -36,9 +36,9 @@ export function useAgents() {
         seq.current = next;
         const delta = JSON.parse(e.data) as { changed: Agent[]; gone: string[] };
         setAgents((old) => {
-          const byKey = new Map(old.map((a) => [keyOf(a), a]));
+          const byKey = new Map(old.map((a) => [agentKey(a), a]));
           for (const key of delta.gone) byKey.delete(key);
-          for (const a of delta.changed) byKey.set(keyOf(a), a);
+          for (const a of delta.changed) byKey.set(agentKey(a), a);
           return [...byKey.values()];
         });
       });

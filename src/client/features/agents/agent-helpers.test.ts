@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Agent } from '../../../shared/types.ts';
-import { groupAgents, needsTerminal, nextUrgent } from './agents.ts';
+import { groupAgents, mustAnswerInTerminal, nextNeedingAttention } from './agent-helpers.ts';
 
 const agent = (id: string, over: Partial<Agent> = {}) => ({ id, sessionId: id, name: id, kind: 'background', lane: 'idle', ...over }) as Agent;
 
@@ -22,16 +22,16 @@ test('search needs every word, and a missing field never matches the word "null"
 
 test('the queue walks A, B, C and wraps, instead of bouncing between the first two', () => {
   const [a, b, c] = ['a', 'b', 'c'].map((id) => agent(id, { lane: 'needs' }));
-  const ordered = [a, b, c, agent('z', { lane: 'done' })];
-  assert.equal(nextUrgent(ordered, a)?.id, 'b');
-  assert.equal(nextUrgent(ordered, b)?.id, 'c');
-  assert.equal(nextUrgent(ordered, c)?.id, 'a');
-  assert.equal(nextUrgent([a], a), null);
+  const agentsInListOrder = [a, b, c, agent('z', { lane: 'done' })];
+  assert.equal(nextNeedingAttention(agentsInListOrder, a)?.id, 'b');
+  assert.equal(nextNeedingAttention(agentsInListOrder, b)?.id, 'c');
+  assert.equal(nextNeedingAttention(agentsInListOrder, c)?.id, 'a');
+  assert.equal(nextNeedingAttention([a], a), null);
 });
 
 test('anything an agent is blocked on is answered in the terminal, except a stall, which wants a nudge', () => {
-  assert.equal(needsTerminal(agent('p', { waitingFor: 'permission: Bash(rm -rf x)' })), true);
-  assert.equal(needsTerminal(agent('q', { waitingFor: 'question: which database?' })), true);
-  assert.equal(needsTerminal(agent('s', { waitingFor: 'stalled: a background result arrived but never woke it.' })), false);
-  assert.equal(needsTerminal(agent('n')), false);
+  assert.equal(mustAnswerInTerminal(agent('p', { waitingFor: 'permission: Bash(rm -rf x)' })), true);
+  assert.equal(mustAnswerInTerminal(agent('q', { waitingFor: 'question: which database?' })), true);
+  assert.equal(mustAnswerInTerminal(agent('s', { waitingFor: 'stalled: a background result arrived but never woke it.' })), false);
+  assert.equal(mustAnswerInTerminal(agent('n')), false);
 });

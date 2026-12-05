@@ -1,8 +1,9 @@
 import type { Agent, CommandResult, Lane, Meta, TranscriptEvent } from '../../shared/types.ts';
 
-export type { Agent, Lane, Meta, TranscriptEvent };
+export type AgentStatus = Lane;
+export type { Agent, Meta, TranscriptEvent };
 
-async function send<T>(path: string, body?: unknown): Promise<T> {
+async function request<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(path, body === undefined ? { cache: 'no-store' } : {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
@@ -16,13 +17,13 @@ export interface TranscriptPage { events: TranscriptEvent[]; offset: number }
 export interface NewAgent { prompt: string; cwd: string; effort: string }
 
 export const api = {
-  agents: () => send<{ seq: number; agents: Agent[] }>('/api/agents'),
-  meta: () => send<Meta>('/api/meta'),
+  agents: () => request<{ seq: number; agents: Agent[] }>('/api/agents'),
+  meta: () => request<Meta>('/api/meta'),
   transcript: (session: string, from?: number) =>
-    send<TranscriptPage>(`/api/transcript?session=${encodeURIComponent(session)}${from === undefined ? '' : `&from=${from}`}`),
-  reply: (id: string, text: string) => send<{ ok: boolean; error?: string }>('/api/reply', { id, text }),
-  action: (action: 'stop' | 'respawn' | 'rm', id: string) => send<CommandResult>('/api/action', { action, id }),
-  start: (a: NewAgent) => send<CommandResult>('/api/dispatch', a),
-  read: (key: string) => send('/api/read', { key, unread: false }),
-  archive: (key: string) => send('/api/archive', { key, archived: true }),
+    request<TranscriptPage>(`/api/transcript?session=${encodeURIComponent(session)}${from === undefined ? '' : `&from=${from}`}`),
+  reply: (id: string, text: string) => request<{ ok: boolean; error?: string }>('/api/reply', { id, text }),
+  action: (action: 'stop' | 'respawn' | 'rm', id: string) => request<CommandResult>('/api/action', { action, id }),
+  start: (a: NewAgent) => request<CommandResult>('/api/dispatch', a),
+  read: (key: string) => request('/api/read', { key, unread: false }),
+  archive: (key: string) => request('/api/archive', { key, archived: true }),
 };

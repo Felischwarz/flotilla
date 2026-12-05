@@ -1,10 +1,10 @@
 import type { Agent } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { keyOf, laneOf, summaryOf, titleOf } from './agents';
-import { StateIcon } from './state-icon';
+import { agentKey, statusOf, agentSummary, agentName } from './agent-helpers';
+import { StatusIcon } from './status-icon';
 
 export function AgentRow({ agent, selected, onSelect }: { agent: Agent; selected: boolean; onSelect: (key: string) => void }) {
-  const open = () => onSelect(keyOf(agent));
+  const open = () => onSelect(agentKey(agent));
   return (
     <button
       type="button"
@@ -15,10 +15,10 @@ export function AgentRow({ agent, selected, onSelect }: { agent: Agent; selected
         selected && 'border-foreground bg-muted',
       )}
     >
-      <StateIcon lane={laneOf(agent)} />
-      <span className={cn('truncate text-sm', agent.unread ? 'font-semibold' : 'text-foreground/90')}>{titleOf(agent)}</span>
+      <StatusIcon status={statusOf(agent)} />
+      <span className={cn('truncate text-sm', agent.unread ? 'font-semibold' : 'text-foreground/90')}>{agentName(agent)}</span>
       {agent.unread ? <span className="size-1.5 rounded-full bg-foreground" role="img" aria-label="unread" /> : <span />}
-      <span className="col-start-2 col-end-4 truncate text-xs text-muted-foreground">{summaryOf(agent)}</span>
+      <span className="col-start-2 col-end-4 truncate text-xs text-muted-foreground">{agentSummary(agent)}</span>
     </button>
   );
 }

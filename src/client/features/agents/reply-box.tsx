@@ -4,7 +4,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 interface Props { placeholder: string; disabled: boolean; busy: boolean; error: string; onSend: (text: string) => Promise<boolean> }
 
-export function Composer({ placeholder, disabled, busy, error, onSend }: Props) {
+export function ReplyBox({ placeholder, disabled, busy, error, onSend }: Props) {
   const [text, setText] = useState('');
   const [sent, setSent] = useState(false);
   const body = text.trim();

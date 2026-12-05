@@ -4,23 +4,23 @@ import { Markdown } from './markdown';
 import { PlanCard } from './plan-card';
 import { QuestionCard } from './question-card';
 
-export const textOf = (event: TranscriptEvent) => event.blocks.flatMap((b) => (b.t === 'text' ? [b.text] : [])).join('\n\n');
-const toolBlocks = (event: TranscriptEvent) => event.blocks.flatMap((b) => (b.t === 'tool_use' ? [b] : []));
-const questionsOf = (event: TranscriptEvent) => toolBlocks(event).flatMap((b) => b.ask || []);
-const planOf = (event: TranscriptEvent) => toolBlocks(event).map((b) => b.plan).find(Boolean) || '';
+export const messageText = (event: TranscriptEvent) => event.blocks.flatMap((b) => (b.t === 'text' ? [b.text] : [])).join('\n\n');
+const toolCallsIn = (event: TranscriptEvent) => event.blocks.flatMap((b) => (b.t === 'tool_use' ? [b] : []));
+const questionsIn = (event: TranscriptEvent) => toolCallsIn(event).flatMap((b) => b.ask || []);
+const planIn = (event: TranscriptEvent) => toolCallsIn(event).map((b) => b.plan).find(Boolean) || '';
 
-export const hasWords = (event: TranscriptEvent) => textOf(event) !== '' || questionsOf(event).length > 0 || planOf(event) !== '';
+export const isWorthShowing = (event: TranscriptEvent) => messageText(event) !== '' || questionsIn(event).length > 0 || planIn(event) !== '';
 
 export const Message = memo(function Message({ event }: { event: TranscriptEvent }) {
   const mine = event.role === 'user';
-  const text = textOf(event);
-  const plan = planOf(event);
+  const text = messageText(event);
+  const plan = planIn(event);
   return (
     <article className={mine ? 'self-end rounded-xl border bg-muted px-4 py-2.5' : undefined}>
       <h3 className="sr-only">{mine ? 'You' : 'Claude'}</h3>
       {text && <Markdown>{text}</Markdown>}
       {plan && <PlanCard plan={plan} />}
-      {questionsOf(event).map((question) => <QuestionCard key={question.q} question={question} />)}
+      {questionsIn(event).map((question) => <QuestionCard key={question.q} question={question} />)}
     </article>
   );
 });

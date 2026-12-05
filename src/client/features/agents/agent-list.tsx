@@ -1,6 +1,6 @@
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import type { AgentGroup as Group } from './agents';
+import type { AgentGroup as Group } from './agent-helpers';
 import { AgentGroup } from './agent-group';
 
 const SEARCH_FROM = 12;

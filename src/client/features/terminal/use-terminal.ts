@@ -5,11 +5,11 @@ import '@xterm/xterm/css/xterm.css';
 
 const THEME = { background: '#000000', foreground: '#ededed', cursor: '#ededed', selectionBackground: '#333333' };
 
-interface Control { t: string; msg?: string }
+interface SessionMessage { t: string; msg?: string }
 
-function controlOf(data: string): Control | null {
+function sessionMessageIn(data: string): SessionMessage | null {
   if (!data.startsWith('{"t":')) return null;
-  try { return JSON.parse(data) as Control; } catch { return null; }
+  try { return JSON.parse(data) as SessionMessage; } catch { return null; }
 }
 
 export function useTerminal(id: string) {
@@ -27,20 +27,20 @@ export function useTerminal(id: string) {
     const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
     const socket = new WebSocket(`${scheme}://${location.host}/pty?id=${encodeURIComponent(id)}&cols=${term.cols}&rows=${term.rows}`);
     let ended = false;
-    const sendIfOpen = (data: string) => { if (socket.readyState === WebSocket.OPEN) socket.send(data); };
+    const sendWhenConnected = (data: string) => { if (socket.readyState === WebSocket.OPEN) socket.send(data); };
 
     socket.onmessage = (e) => {
       const data = String(e.data);
-      const control = controlOf(data);
+      const control = sessionMessageIn(data);
       if (!control) { term.write(data); return; }
       ended = true;
       term.write(control.t === 'fatal' ? `\r\n${control.msg || 'The terminal could not start.'}\r\n` : '\r\n— detached. The session keeps running. —\r\n');
     };
 
-    socket.onopen = () => sendIfOpen(`\x00resize:${term.cols},${term.rows}`);
+    socket.onopen = () => sendWhenConnected(`\x00resize:${term.cols},${term.rows}`);
     socket.onclose = () => { if (!ended) term.write('\r\nDisconnected.\r\n'); };
-    const typed = term.onData(sendIfOpen);
-    const resized = new ResizeObserver(() => { fit.fit(); sendIfOpen(`\x00resize:${term.cols},${term.rows}`); });
+    const typed = term.onData(sendWhenConnected);
+    const resized = new ResizeObserver(() => { fit.fit(); sendWhenConnected(`\x00resize:${term.cols},${term.rows}`); });
     resized.observe(el);
     term.focus();
 

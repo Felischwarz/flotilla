@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { api, type Agent } from '@/lib/api';
 import { errorText } from '@/lib/format';
-import { keyOf } from './agents';
+import { agentKey } from './agent-helpers';
 
-export function useAgentActions(agent: Agent, onChanged: () => void) {
+export function useAgentActions(agent: Agent, onAgentChanged: () => void) {
   const [busy, setBusy] = useState<'command' | 'reply' | null>(null);
   const [error, setError] = useState('');
 
@@ -13,7 +13,7 @@ export function useAgentActions(agent: Agent, onChanged: () => void) {
     setError('');
     try {
       await action();
-      onChanged();
+      onAgentChanged();
       return true;
     } catch (e) {
       setError(errorText(e));
@@ -35,7 +35,7 @@ export function useAgentActions(agent: Agent, onChanged: () => void) {
     stop: command('stop'),
     restart: command('respawn'),
     remove: command('rm'),
-    archive: () => run('command', () => api.archive(keyOf(agent))),
+    archive: () => run('command', () => api.archive(agentKey(agent))),
     reply: (text: string) => run('reply', async () => {
       if (!agent.id) throw new Error('This session cannot be replied to from here.');
       const sent = await api.reply(agent.id, text);
