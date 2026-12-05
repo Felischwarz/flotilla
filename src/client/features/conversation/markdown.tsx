@@ -1,8 +1,9 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { ExternalLink } from './external-link';
 
 const plugins = [remarkGfm];
-const components: Components = { a: (props) => <a {...props} target="_blank" rel="noopener noreferrer" /> };
+const components: Components = { a: ExternalLink };
 
 /** A message's markdown, as React elements. Links open in a new tab. */
 export function Markdown({ children }: { children: string }) {

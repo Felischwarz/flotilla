@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import type { TranscriptEvent } from '@/lib/api';
 import { Markdown } from './markdown';
+import { PlanCard } from './plan-card';
+import { QuestionCard } from './question-card';
 
 export const textOf = (event: TranscriptEvent) => event.blocks.flatMap((b) => (b.t === 'text' ? [b.text] : [])).join('\n\n');
 const toolBlocks = (event: TranscriptEvent) => event.blocks.flatMap((b) => (b.t === 'tool_use' ? [b] : []));
@@ -13,17 +15,13 @@ export const hasWords = (event: TranscriptEvent) => textOf(event) !== '' || ques
 export const Message = memo(function Message({ event }: { event: TranscriptEvent }) {
   const mine = event.role === 'user';
   const text = textOf(event);
+  const plan = planOf(event);
   return (
     <article className={mine ? 'self-end rounded-xl border bg-muted px-4 py-2.5' : undefined}>
       <h3 className="sr-only">{mine ? 'You' : 'Claude'}</h3>
       {text && <Markdown>{text}</Markdown>}
-      {planOf(event) && <div className="mt-2 rounded-lg border px-3 py-2"><p className="text-xs font-medium text-muted-foreground">Plan for your approval</p><Markdown>{planOf(event)}</Markdown></div>}
-      {questionsOf(event).map((q) => (
-        <div key={q.q} className="mt-2 rounded-lg border border-foreground px-3 py-2 text-sm">
-          <p className="font-medium">{q.q}</p>
-          <ul className="mt-1 list-disc pl-5 text-muted-foreground">{q.options.map((o) => <li key={o.label}><span className="text-foreground">{o.label}</span>{o.desc && ` — ${o.desc}`}</li>)}</ul>
-        </div>
-      ))}
+      {plan && <PlanCard plan={plan} />}
+      {questionsOf(event).map((question) => <QuestionCard key={question.q} question={question} />)}
     </article>
   );
 });

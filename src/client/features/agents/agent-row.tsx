@@ -1,14 +1,15 @@
 import type { Agent } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { laneOf, summaryOf, titleOf } from './agents';
+import { keyOf, laneOf, summaryOf, titleOf } from './agents';
 import { StateIcon } from './state-icon';
 
-export function AgentRow({ agent, selected, onSelect }: { agent: Agent; selected: boolean; onSelect: () => void }) {
+export function AgentRow({ agent, selected, onSelect }: { agent: Agent; selected: boolean; onSelect: (key: string) => void }) {
+  const open = () => onSelect(keyOf(agent));
   return (
     <button
       type="button"
       aria-current={selected}
-      onClick={onSelect}
+      onClick={open}
       className={cn(
         'grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 border-l-2 border-transparent px-4 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground',
         selected && 'border-foreground bg-muted',

@@ -1,13 +1,11 @@
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Field } from './field';
+import { FolderSuggestions } from './folder-suggestions';
 import { useNewAgent } from './use-new-agent';
-
-const Field = ({ label, children }: { label: string; children: ReactNode }) => (
-  <label className="grid gap-1.5 text-sm">{label}{children}</label>
-);
 
 interface Props { open: boolean; onOpenChange: (open: boolean) => void; onStarted: () => void }
 
@@ -33,7 +31,7 @@ export function NewAgentDialog({ open, onOpenChange, onStarted }: Props) {
           </Field>
           <Field label="Folder">
             <Input required list="folders" value={agent.form.cwd} onChange={(e) => agent.set('cwd')(e.target.value)} className="font-mono text-xs" />
-            <datalist id="folders">{agent.folders.map((folder) => <option key={folder} value={folder} />)}</datalist>
+            <FolderSuggestions id="folders" folders={agent.folders} />
           </Field>
           {agent.error && <p role="alert" className="text-sm">{agent.error}</p>}
           <DialogFooter>

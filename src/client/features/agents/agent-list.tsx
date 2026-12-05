@@ -1,12 +1,12 @@
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { keyOf, type AgentGroup } from './agents';
-import { AgentRow } from './agent-row';
+import type { AgentGroup as Group } from './agents';
+import { AgentGroup } from './agent-group';
 
 const SEARCH_FROM = 12;
 
 interface Props {
-  groups: AgentGroup[];
+  groups: Group[];
   count: number;
   selected: string | null;
   query: string;
@@ -24,16 +24,7 @@ export function AgentList({ groups, count, selected, query, onQuery, onSelect }:
         </div>
       )}
       <ScrollArea className="min-h-0 flex-1">
-        {groups.map((group) => (
-          <section key={group.id} aria-label={group.label}>
-            <h2 className="px-4 pb-1.5 pt-4 text-xs font-medium text-muted-foreground">
-              {group.label}
-            </h2>
-            {group.agents.map((agent) => (
-              <AgentRow key={keyOf(agent)} agent={agent} selected={selected === keyOf(agent)} onSelect={() => onSelect(keyOf(agent))} />
-            ))}
-          </section>
-        ))}
+        {groups.map((group) => <AgentGroup key={group.id} group={group} selected={selected} onSelect={onSelect} />)}
         {groups.length === 0 && (
           <p className="p-6 text-sm text-muted-foreground">{query ? 'Nothing matches.' : 'No agents yet. Start one with New agent.'}</p>
         )}
