@@ -21,7 +21,8 @@ export function App() {
 
   const ordered = useMemo(() => groupAgents(agents).flatMap((group) => group.agents), [agents]);
   const groups = useMemo(() => groupAgents(agents, query), [agents, query]);
-  const { current, selected, select } = useSelection(ordered, wide);
+  const listed = useMemo(() => groups.flatMap((group) => group.agents), [groups]);
+  const { current, selected, select } = useSelection(ordered, listed, wide);
 
   /* After a reply, move on to the next agent that wants you: answer, next, answer, next. */
   const advance = () => {
@@ -43,7 +44,7 @@ export function App() {
         <aside className={cn('min-h-0 w-full border-r md:w-88 md:shrink-0', current && !wide && 'hidden')}>
           <AgentList groups={groups} selected={selected} query={query} onQuery={setQuery} onSelect={select} />
         </aside>
-        {current && <AgentView agent={current} onReplied={advance} onChanged={reload} onBack={wide ? undefined : () => select(null)} />}
+        {current && <AgentView key={keyOf(current)} agent={current} onReplied={advance} onChanged={reload} onBack={wide ? undefined : () => select(null)} />}
         {!current && wide && <p className="grid flex-1 place-content-center text-sm text-muted-foreground">Choose an agent on the left, or start one with New agent.</p>}
       </main>
       <NewAgentDialog open={creating} onOpenChange={setCreating} onStarted={reload} />

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type Agent } from '@/lib/api';
 import { Conversation } from '@/features/conversation/conversation';
 import { TerminalDialog } from '@/features/terminal/terminal-dialog';
-import { keyOf, titleOf } from './agents';
+import { keyOf, needsTerminal, titleOf } from './agents';
 import { AgentHeader } from './agent-header';
 import { Composer } from './composer';
 import { useAgentActions } from './use-agent-actions';
@@ -15,6 +15,8 @@ export function AgentView({ agent, onReplied, onChanged, onBack }: Props) {
   const actions = useAgentActions(agent, onChanged);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const key = keyOf(agent);
+  const terminalOnly = needsTerminal(agent);
+  const placeholder = terminalOnly ? 'This one is answered in the terminal' : agent.id ? `Reply to ${titleOf(agent)}` : 'This session cannot be replied to from here';
 
   // Opening an agent is reading it.
   useEffect(() => { if (agent.unread) api.read(key).catch(() => {}); }, [key, agent.unread]);
@@ -31,9 +33,8 @@ export function AgentView({ agent, onReplied, onChanged, onBack }: Props) {
       <Conversation sessionId={agent.sessionId} />
       <footer className="border-t px-6 py-4">
         <div className="mx-auto flex max-w-3xl flex-col gap-2">
-          {agent.waitingFor && <WaitingBanner reason={agent.waitingFor} onOpenTerminal={() => setTerminalOpen(true)} />}
-          <Composer key={key} placeholder={agent.id ? `Reply to ${titleOf(agent)}` : 'This session cannot be replied to from here'}
-            disabled={!agent.id} busy={actions.busy} note={actions.error} onSend={reply} />
+          {agent.waitingFor && <WaitingBanner reason={agent.waitingFor} terminalOnly={terminalOnly} onOpenTerminal={() => setTerminalOpen(true)} />}
+          <Composer placeholder={placeholder} disabled={!agent.id || terminalOnly} busy={actions.busy} error={actions.error} onSend={reply} />
         </div>
       </footer>
       {terminalOpen && agent.id && <TerminalDialog id={agent.id} name={titleOf(agent)} onClose={() => setTerminalOpen(false)} />}

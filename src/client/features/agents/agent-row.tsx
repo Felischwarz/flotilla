@@ -11,7 +11,7 @@ export function AgentRow({ agent, selected, onSelect }: { agent: Agent; selected
       aria-current={selected}
       onClick={onSelect}
       className={cn(
-        'grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 border-l-2 border-transparent px-4 py-2.5 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted',
+        'grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 border-l-2 border-transparent px-4 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground',
         selected && 'border-foreground bg-muted',
       )}
     >

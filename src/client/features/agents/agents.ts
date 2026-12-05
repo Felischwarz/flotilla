@@ -1,4 +1,4 @@
-import type { Agent, Lane } from '@/lib/api';
+import type { Agent, Lane } from '../../../shared/types.ts';
 
 /** Most urgent first. This order is the page's one sort. */
 export const LANES: { id: Lane; label: string }[] = [
@@ -20,7 +20,7 @@ export const lastMoved = (a: Agent) => a.laneAt || a.lastPromptAt || Date.parse(
 export const summaryOf = (a: Agent) => a.waitingFor || a.activity?.said || a.detail || a.intent || (a.cwd || '').split('/').filter(Boolean).pop() || '';
 
 function matches(a: Agent, query: string) {
-  const hay = `${a.name} ${a.id} ${a.cwd} ${a.intent} ${a.detail}`.toLowerCase();
+  const hay = [a.name, a.id, a.cwd, a.intent, a.detail].filter(Boolean).join(' ').toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
 }
 
@@ -34,6 +34,13 @@ export function groupAgents(agents: Agent[], query = ''): AgentGroup[] {
     .filter((group) => group.agents.length > 0);
 }
 
-/** The next agent that wants you, other than this one. */
-export const nextUrgent = (ordered: Agent[], after: Agent) =>
-  ordered.find((a) => URGENT.includes(laneOf(a)) && keyOf(a) !== keyOf(after)) || null;
+/** The next agent that wants you after this one, wrapping round, so a queue of
+ *  three is walked A, B, C and not A, B, A. */
+export function nextUrgent(ordered: Agent[], after: Agent) {
+  const at = ordered.findIndex((a) => keyOf(a) === keyOf(after));
+  const rest = [...ordered.slice(at + 1), ...ordered.slice(0, Math.max(at, 0))];
+  return rest.find((a) => URGENT.includes(laneOf(a))) || null;
+}
+
+/** A permission prompt is a menu in the terminal: typed text would pick whatever is highlighted. */
+export const needsTerminal = (a: Agent) => /^permission\b/i.test(a.waitingFor || '');

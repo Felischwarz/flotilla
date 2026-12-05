@@ -2,12 +2,12 @@ import { MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { api } from '@/lib/api';
-import { gigabytes, percent } from '@/lib/format';
+import { errorText, gigabytes, percent } from '@/lib/format';
 import { useStats } from './use-stats';
 
 function restart() {
   if (!confirm('Restart flotilla? Agents keep running.')) return;
-  void api.restart().then(() => setTimeout(() => location.reload(), 2500));
+  api.restart().then(() => setTimeout(() => location.reload(), 2500)).catch((e) => alert(errorText(e)));
 }
 
 /** Everything that is not about one agent. */

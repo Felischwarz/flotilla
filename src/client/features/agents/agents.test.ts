@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { Agent } from '../../../shared/types.ts';
+import { groupAgents, needsTerminal, nextUrgent } from './agents.ts';
+
+const agent = (id: string, over: Partial<Agent> = {}) => ({ id, sessionId: id, name: id, kind: 'background', lane: 'idle', ...over }) as Agent;
+
+test('groups come most urgent first and skip archived and interactive sessions', () => {
+  const groups = groupAgents([
+    agent('d', { lane: 'done' }), agent('n', { lane: 'needs' }), agent('w', { lane: 'working' }),
+    agent('gone', { lane: 'needs', archived: true }), agent('cli', { kind: 'interactive' }),
+  ]);
+  assert.deepEqual(groups.map((g) => g.id), ['needs', 'working', 'done']);
+  assert.deepEqual(groups[0].agents.map((a) => a.id), ['n']);
+});
+
+test('search needs every word, and a missing field never matches the word "null"', () => {
+  const list = [agent('a', { name: 'rate limit', cwd: '/work/api' }), agent('b', { name: 'upload', cwd: null })];
+  assert.deepEqual(groupAgents(list, 'limit api').flatMap((g) => g.agents.map((a) => a.id)), ['a']);
+  assert.equal(groupAgents(list, 'null').length, 0);
+});
+
+test('the queue walks A, B, C and wraps, instead of bouncing between the first two', () => {
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => agent(id, { lane: 'needs' }));
+  const ordered = [a, b, c, agent('z', { lane: 'done' })];
+  assert.equal(nextUrgent(ordered, a)?.id, 'b');
+  assert.equal(nextUrgent(ordered, b)?.id, 'c');
+  assert.equal(nextUrgent(ordered, c)?.id, 'a');
+  assert.equal(nextUrgent([a], a), null);
+});
+
+test('a permission prompt is answered in the terminal, a question is not', () => {
+  assert.equal(needsTerminal(agent('p', { waitingFor: 'permission: Bash(rm -rf x)' })), true);
+  assert.equal(needsTerminal(agent('q', { waitingFor: 'question: which database?' })), false);
+});

@@ -17,7 +17,7 @@ export function AgentHeader({ agent, actions, onOpenTerminal, onBack }: Props) {
       <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><StateIcon lane={lane} />{laneLabel(lane)}</span>
       <span className="flex-1" />
       {lane === 'working' && <Button variant="outline" size="sm" disabled={actions.busy} onClick={actions.stop}>Stop</Button>}
-      {lane === 'failed' && <Button variant="outline" size="sm" disabled={actions.busy} onClick={actions.restart}>Restart</Button>}
+      {(lane === 'failed' || lane === 'stopped') && <Button variant="outline" size="sm" disabled={actions.busy} onClick={actions.restart}>Restart</Button>}
       <AgentMenu agent={agent} actions={actions} onOpenTerminal={onOpenTerminal} />
     </header>
   );

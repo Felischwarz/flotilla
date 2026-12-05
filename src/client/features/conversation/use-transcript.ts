@@ -8,6 +8,7 @@ export function useTranscript(sessionId: string | null) {
 
   useEffect(() => {
     setEvents([]);
+    setLoading(false);
     if (!sessionId) return;
     let live = true;
     let offset = 0;

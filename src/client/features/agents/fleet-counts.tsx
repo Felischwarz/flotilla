@@ -8,7 +8,7 @@ export function FleetCounts({ agents }: { agents: Agent[] }) {
   const needs = count('needs'), failed = count('failed');
   return (
     <p className="flex gap-3 text-sm text-muted-foreground" aria-live="polite">
-      <span className={cn(needs > 0 && 'font-medium text-foreground')}>{needs} need you</span>
+      <span className={cn(needs > 0 && 'font-medium text-foreground')}>{needs} {needs === 1 ? 'needs' : 'need'} you</span>
       {failed > 0 && <span className="font-medium text-foreground">{failed} failed</span>}
       <span>{count('working')} working</span>
     </p>

@@ -11,6 +11,7 @@ export function useNewAgent(open: boolean, onStarted: () => void) {
 
   useEffect(() => {
     if (!open) return;
+    setError('');
     api.meta().then((m) => {
       setMeta(m);
       setForm((f) => (f.cwd ? f : { ...f, cwd: m.cwds[0] || m.home }));

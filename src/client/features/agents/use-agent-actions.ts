@@ -22,7 +22,11 @@ export function useAgentActions(agent: Agent, onChanged: () => void) {
       setBusy(false);
     }
   };
-  const command = (name: 'stop' | 'respawn' | 'rm') => () => (agent.id ? run(() => api.action(name, agent.id!)) : Promise.resolve(false));
+  const command = (name: 'stop' | 'respawn' | 'rm') => () => run(async () => {
+    if (!agent.id) throw new Error('This session has no id to act on.');
+    const result = await api.action(name, agent.id);
+    if (!result.ok) throw new Error(result.stderr || `claude ${name} failed.`);
+  });
 
   return {
     busy,

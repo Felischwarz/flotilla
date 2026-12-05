@@ -6,7 +6,8 @@ export function TerminalDialog({ id, name, onClose }: { id: string; name: string
   const host = useTerminal(id);
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="flex h-[80vh] flex-col sm:max-w-5xl">
+      {/* Esc belongs to Claude Code in here (interrupt, deny), not to the dialog. */}
+      <DialogContent className="flex h-[80vh] flex-col sm:max-w-5xl" onEscapeKeyDown={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{name}</DialogTitle>
           <DialogDescription className="font-mono text-xs">claude attach {id}</DialogDescription>

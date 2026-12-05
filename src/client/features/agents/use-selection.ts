@@ -2,28 +2,31 @@ import { useEffect, useState } from 'react';
 import type { Agent } from '@/lib/api';
 import { keyOf } from './agents';
 
-const isTyping = (target: EventTarget | null) => target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+/** Keys that belong to something else: a field being typed in, or an open menu, dialog or select. */
+const isElsewhere = (target: EventTarget | null) =>
+  target instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.closest('[role="menu"],[role="dialog"],[role="listbox"]') !== null);
 
 /** Which agent is open. Starts on the most urgent one; j/k and the arrows move it. */
-export function useSelection(ordered: Agent[], wide: boolean) {
+export function useSelection(ordered: Agent[], listed: Agent[], wide: boolean) {
   const [selected, setSelected] = useState<string | null>(null);
   const current = ordered.find((a) => keyOf(a) === selected) || null;
   const first = ordered[0] ? keyOf(ordered[0]) : null;
 
-  useEffect(() => { if (!selected && first && wide) setSelected(first); }, [selected, first, wide]);
+  // Nothing open (at the start, or because the open one was archived or deleted): open the most urgent.
+  useEffect(() => { if (!current && first && wide) setSelected(first); }, [current, first, wide]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.defaultPrevented || isElsewhere(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       const step = e.key === 'j' || e.key === 'ArrowDown' ? 1 : e.key === 'k' || e.key === 'ArrowUp' ? -1 : 0;
-      if (!step || !ordered.length) return;
+      if (!step || !listed.length) return;
       e.preventDefault();
-      const at = ordered.findIndex((a) => keyOf(a) === selected);
-      setSelected(keyOf(ordered[Math.max(0, Math.min(ordered.length - 1, at + step))]));
+      const at = listed.findIndex((a) => keyOf(a) === selected);
+      setSelected(keyOf(listed[Math.max(0, Math.min(listed.length - 1, at + step))]));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [ordered, selected]);
+  }, [listed, selected]);
 
   return { current, selected, select: setSelected };
 }

@@ -7,7 +7,7 @@ import { keyOf } from './agents';
  *  anything else is answered by asking for the whole list again. */
 export function useAgents() {
   const [agents, setAgents] = useState<Agent[]>([]);
-  const [connected, setConnected] = useState(false);
+  const [connected, setConnected] = useState(true);
   const seq = useRef<number | null>(null);
 
   const reload = useCallback(async () => {
@@ -49,7 +49,6 @@ export function useAgents() {
       };
     };
 
-    void reload();
     connect();
     return () => { closed = true; clearTimeout(retry); source?.close(); };
   }, [reload]);
